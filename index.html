@@ -288,6 +288,14 @@
         <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password"></div>
         <button class="primary-btn" type="submit" style="width:100%;padding:13px;background:linear-gradient(100deg,#153d55,#168c98);border-color:#168c98">Sign in to TG Ventilation <span aria-hidden="true">→</span></button>
       </form>
+      <button id="forgotPasswordBtn" type="button" class="text-link" style="display:block;margin:13px auto 0;border:0;background:transparent;color:var(--blue);font-weight:750;padding:5px 8px">Forgot your password?</button>
+      <form id="passwordResetForm" class="hidden">
+        <p class="subtitle" style="margin:0 0 18px">Choose a new password for your TG Flow account.</p>
+        <div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters"></div>
+        <div class="field"><label for="confirmNewPassword">Confirm new password</label><input id="confirmNewPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter the new password again"></div>
+        <button class="primary-btn" type="submit" style="width:100%;padding:13px;background:linear-gradient(100deg,#153d55,#168c98);border-color:#168c98">Save new password</button>
+      </form>
+      <button id="cancelPasswordResetBtn" type="button" class="secondary-btn hidden" style="width:100%;margin-top:10px">Back to sign in</button>
       <div class="login-footer"><span class="login-footer-dot"></span><span>Secure team access for field and office staff</span></div>
     </div>
   </div>
@@ -436,6 +444,7 @@
   const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJucnl1dXNucWZqbHRzdHd3cWFhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2MTcyMzIsImV4cCI6MjEwODE5MzIzMn0.Xsko4Pv7wMyeaSm0TKVX97TC1spBWkDWSJ7rrnYVOUY';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id);
+  let passwordRecoveryMode = false;
   const state = { user:null, profile:null, isAdmin:false, jobs:[], entries:[], reportRows:[], techChart:null, jobChart:null, weekChart:null, mixChart:null, calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected:null, reportCalendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), reportCalendarSelected:null, jobEditingId:null, jobDetailId:null, jobDetailRows:[], jobDetailLoading:false, jobStats:{}, jobTechnicians:[] };
   const pageMeta = {
     log:['FIELD WORKSPACE','Allocate hours','Choose the job, date and hours. That’s it.'],
@@ -923,7 +932,76 @@
     try { await workspaceLoadPromise; }
     finally { workspaceLoadPromise = null; workspaceLoadingUserId = null; }
   }
+  function showPasswordResetScreen() {
+    passwordRecoveryMode = true;
+    state.user=null; state.profile=null; state.isAdmin=false;
+    $('appView').classList.add('hidden');
+    $('loginView').classList.remove('hidden');
+    $('loginForm').classList.add('hidden');
+    $('forgotPasswordBtn').classList.add('hidden');
+    $('passwordResetForm').classList.remove('hidden');
+    $('cancelPasswordResetBtn').classList.remove('hidden');
+    $('password').value='';
+    hideNotice('loginNotice');
+    $('newPassword').focus();
+  }
+  function showLoginScreen(message, type='') {
+    passwordRecoveryMode = false;
+    $('appView').classList.add('hidden');
+    $('loginView').classList.remove('hidden');
+    $('loginForm').classList.remove('hidden');
+    $('forgotPasswordBtn').classList.remove('hidden');
+    $('passwordResetForm').classList.add('hidden');
+    $('cancelPasswordResetBtn').classList.add('hidden');
+    $('newPassword').value='';
+    $('confirmNewPassword').value='';
+    if (message) showNotice('loginNotice',message,type);
+  }
   async function signOut() { await sb.auth.signOut();state.user=null;state.profile=null;state.isAdmin=false;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden'); }
+  $('forgotPasswordBtn').addEventListener('click',async()=>{
+    hideNotice('loginNotice');
+    const email=$('email').value.trim();
+    if(!email){showNotice('loginNotice','Enter your email address above first, then select “Forgot your password?” again.','error');$('email').focus();return;}
+    const button=$('forgotPasswordBtn');
+    button.disabled=true; button.textContent='Sending reset link…';
+    try {
+      const redirectTo = `${window.location.origin}${window.location.pathname}`;
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});
+      if(error) throw error;
+      showNotice('loginNotice','If an account exists for that email, a password reset link has been sent. Check your inbox.','success');
+    } catch(err) {
+      console.error('Password reset email failed:',err);
+      showNotice('loginNotice',`Unable to send password reset email: ${friendlyError(err)}`,'error');
+    } finally {
+      button.disabled=false; button.textContent='Forgot your password?';
+    }
+  });
+  $('passwordResetForm').addEventListener('submit',async e=>{
+    e.preventDefault(); hideNotice('loginNotice');
+    const password=$('newPassword').value;
+    const confirmation=$('confirmNewPassword').value;
+    if(password.length<8){showNotice('loginNotice','Your new password must be at least 8 characters.','error');return;}
+    if(password!==confirmation){showNotice('loginNotice','The passwords do not match. Please try again.','error');$('confirmNewPassword').focus();return;}
+    const button=$('passwordResetForm').querySelector('button[type="submit"]');
+    button.disabled=true; button.textContent='Saving password…';
+    try {
+      const {error}=await sb.auth.updateUser({password});
+      if(error) throw error;
+      await sb.auth.signOut();
+      state.user=null; state.profile=null; state.isAdmin=false;
+      if(window.history?.replaceState) window.history.replaceState({},document.title,`${window.location.pathname}${window.location.search}`);
+      showLoginScreen('Your password has been updated. You can now sign in with your new password.','success');
+    } catch(err) {
+      console.error('Password update failed:',err);
+      showNotice('loginNotice',`Unable to update password: ${friendlyError(err)}`,'error');
+    } finally {
+      button.disabled=false; button.textContent='Save new password';
+    }
+  });
+  $('cancelPasswordResetBtn').addEventListener('click',()=>{
+    showLoginScreen();
+    if(window.history?.replaceState) window.history.replaceState({},document.title,`${window.location.pathname}${window.location.search}`);
+  });
   $('loginForm').addEventListener('submit',async e=>{
     e.preventDefault(); hideNotice('loginNotice');
     const button=$('loginForm').querySelector('button[type="submit"]');
@@ -1002,11 +1080,28 @@
   applySystemTheme();
   if (systemTheme && systemTheme.addEventListener) systemTheme.addEventListener('change', applySystemTheme);
   else if (systemTheme && systemTheme.addListener) systemTheme.addListener(applySystemTheme);
+  // Register the listener before restoring the session so a recovery event always
+  // takes precedence over the normal "open the app for an existing session" flow.
+  sb.auth.onAuthStateChange((event,session)=>{
+    if(event==='PASSWORD_RECOVERY') {
+      showPasswordResetScreen();
+      return;
+    }
+    if(event==='SIGNED_OUT') {
+      if(!passwordRecoveryMode) {
+        state.user=null; state.profile=null; state.isAdmin=false;
+        $('appView').classList.add('hidden');
+      }
+      return;
+    }
+    if(!passwordRecoveryMode && session?.user && (!state.user || state.user.id!==session.user.id)) {
+      openApp(session.user);
+    }
+  });
   sb.auth.getSession().then(({data,error})=>{
     if(error) { console.error('Unable to restore session:',error); return; }
-    if(data?.session) openApp(data.session.user);
+    if(!passwordRecoveryMode && data?.session) openApp(data.session.user);
   }).catch(err=>console.error('Unable to restore session:',err));
-  sb.auth.onAuthStateChange((_event,session)=>{if(session&&session.user&&(!state.user || state.user.id!==session.user.id))openApp(session.user);});
 })();
 </script>
 </body>
