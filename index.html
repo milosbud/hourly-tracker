@@ -142,7 +142,7 @@
     .job-filter-toggle{position:fixed;z-index:55;right:18px;bottom:20px;border:0;border-radius:99px;background:var(--blue);color:#fff;box-shadow:0 10px 28px #1e4ed866;padding:12px 15px;font-weight:850;display:flex;align-items:center;gap:8px}
     .job-filter-toggle.hidden{display:none!important}
     .icon-btn.small-icon{width:32px;height:32px;min-width:32px;padding:0;border-radius:9px;font-size:14px}
-    .report-filter-head{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:10px 12px;cursor:move;touch-action:none;user-select:none}
+    .report-filter-head{display:flex;align-items:center;gap:8px;background:var(--navy);color:#fff;padding:10px 12px;user-select:none}
     .report-filter-head strong{font-size:12px;flex:1}
     .report-filter-head button{border:1px solid #ffffff35;background:#ffffff12;color:#fff;border-radius:8px;width:32px;height:30px;font-size:20px;line-height:1;font-weight:600}.report-filter-head button:hover{background:#ffffff25}
     .report-filter-body{padding:13px;max-height:min(60vh,480px);overflow-y:auto}
@@ -259,6 +259,14 @@
     .report-calendar-row small{display:block;color:var(--muted);margin-top:2px}
     .report-calendar-total{font-weight:850;color:var(--teal);white-space:nowrap}
     .form-actions .primary-btn{min-width:150px}.app-toast{position:fixed;z-index:100;left:50%;bottom:24px;transform:translateX(-50%);width:min(560px,calc(100vw - 28px));padding:13px 16px;border-radius:12px;background:#183347;color:#fff;box-shadow:0 14px 40px #071d2a55;font-size:13px;font-weight:700;line-height:1.45}.app-toast.error{background:#8f2836}.app-toast.success{background:#087f72}.app-toast.hidden{display:none!important}
+    /* Desktop workspace proportions and searchable admin directories */
+    @media(min-width:1100px){.main{padding:34px clamp(28px,4vw,64px) 54px}.main-inner{width:min(100%,1500px);margin:0 auto}.panel{padding:25px}.report-summary{gap:16px}.chart-box{height:290px}}
+    .people-toolbar{display:flex;max-width:520px;margin:0 0 14px}.people-toolbar .field{width:100%}
+    .audit-filters{display:grid;grid-template-columns:minmax(210px,2fr) repeat(4,minmax(125px,1fr)) auto;gap:10px;align-items:end;margin:12px 0 18px}
+    .audit-filters .field{min-width:0}.audit-filter-actions{display:flex;align-items:end}
+    .audit-event{padding:13px 0;border-bottom:1px solid var(--border)}.audit-event:last-child{border-bottom:0}.audit-event-title{font-weight:800}.audit-event-meta{font-size:11px;color:var(--muted);margin-top:3px}.audit-event-details{margin-top:10px}
+    @media(max-width:950px){.audit-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.audit-filters .field:first-child{grid-column:1/-1}}
+    .report-filter-float{right:auto;bottom:auto;left:18px;top:110px;width:min(370px,calc(100vw - 28px))}
     @media(max-width:760px){.main{padding-top:16px}.topbar{gap:8px;align-items:flex-start}.top-actions{gap:5px}.user-chip{padding:5px 7px}.logout-btn{padding:4px 7px;font-size:10px;min-height:26px}.job-form-dialog{max-height:calc(100dvh - 16px);padding:10px}.job-form-dialog .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.job-form-dialog .field.full{grid-column:1/-1}.job-form-dialog .form-actions{display:flex;flex-wrap:wrap}.job-form-dialog .form-actions button{width:auto;min-height:36px}.report-summary{grid-template-columns:minmax(0,1fr);gap:8px}.report-total{min-height:0}.report-total-value{font-size:25px}.job-directory-toolbar{align-items:stretch}.job-directory-toolbar .toolbar{min-width:100%}.job-form-dialog .form-grid{grid-template-columns:minmax(0,1fr)}.job-filter-float{right:10px;bottom:88px;width:min(340px,calc(100vw - 20px))}.job-filter-toggle{right:12px;bottom:86px}.entries-overview{gap:6px}.entries-overview-card{padding:9px}.entries-overview-value{font-size:19px}.report-summary{grid-template-columns:minmax(0,1fr)}.report-total{min-height:0}.report-total-value{font-size:25px}.report-summary-breakdown{padding:13px}.summary-table th,.summary-table td{padding:8px 6px;font-size:11px}.summary-table table{min-width:0}.desktop-entry-table{display:none}.entry-cards{display:grid}.form-actions{display:grid;grid-template-columns:1fr}.form-actions .primary-btn,.form-actions .secondary-btn{width:100%;min-height:46px}.report-calendar .calendar-day{min-height:54px}.report-filter-float{right:10px;bottom:88px;width:min(340px,calc(100vw - 20px))}.report-filter-toggle{right:12px;bottom:86px;padding:12px 15px}}
     @media(max-width:760px){.main{padding-top:16px}.topbar{gap:8px;align-items:flex-start}.top-actions{gap:5px}.user-chip{padding:5px 7px}.logout-btn{padding:4px 7px;font-size:10px;min-height:26px}.job-form-dialog{max-height:calc(100dvh - 16px);padding:10px}.job-form-dialog .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.job-form-dialog .field.full{grid-column:1/-1}.job-form-dialog .form-actions{display:flex;flex-wrap:wrap}.job-form-dialog .form-actions button{width:auto;min-height:36px}.log-layout .panel{padding:14px}.log-layout .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.log-layout .field.full{grid-column:1/-1}.log-layout .form-actions{margin-top:10px}.log-layout .form-actions .primary-btn{width:100%;min-height:42px;padding:10px}.calendar-grid{gap:3px}.calendar-day{min-height:54px;border-radius:8px;padding:5px 1px}.day-hours{font-size:9px}.calendar-weekday{font-size:9px}.calendar-title{font-size:15px}.calendar-toolbar .secondary-btn{padding:8px 10px}}
     @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}}
@@ -314,7 +322,7 @@
       </nav></div>
       <div class="sidebar-bottom"><div class="secure-note"><span>*</span><span>Built for field teams<br><span style="opacity:.7">Hours, jobs and reporting in one place.</span></span></div></div>
     </aside>
-    <main class="main" id="mainContent">
+    <main class="main" id="mainContent"><div class="main-inner">
       <header class="topbar">
         <div><div class="welcome-greeting hidden" id="welcomeGreeting"></div><div class="eyebrow" id="pageEyebrow">FIELD WORKSPACE</div><h1 id="pageTitle">Allocate hours</h1><p class="subtitle" id="pageSubtitle">Choose the job, date and hours. That’s it.</p></div>
         <div class="top-actions"><div class="user-chip"><div class="avatar" id="userAvatar">F</div><div><div class="user-name" id="userName">Team member</div><div class="user-role" id="userRole">Technician</div></div></div><button class="secondary-btn logout-btn" id="logoutBtn">Sign out</button></div>
@@ -373,6 +381,10 @@
             <button type="button" id="clearReportFilters">Reset filters</button>
           </div>
         </section>
+        <section class="panel report-shortcuts" aria-label="Report shortcuts">
+          <div class="panel-head"><div><h2 class="panel-title">Quick reports</h2><p class="panel-description">Jump straight to the information you need.</p></div></div>
+          <div class="report-actions"><button type="button" class="secondary-btn" data-report-jump="allocationSummary">Hours by job and person</button><button type="button" class="secondary-btn" data-report-jump="reportCalendarGrid">Allocation calendar</button><button type="button" class="secondary-btn" data-report-jump="jobChart">Hours by job</button><button type="button" class="secondary-btn" data-report-jump="techChart">Hours by person</button><button type="button" class="secondary-btn" data-report-jump="reportTable">Detailed allocations</button></div>
+        </section>
         <section class="report-summary">
           <div class="report-total"><div class="report-total-label">Total hours allocated</div><div class="report-total-value" id="reportHours">0</div><div class="report-total-note" id="reportSummaryNote">For selected filters</div></div>
           <div class="report-summary-breakdown"><div class="panel-title" style="margin:2px 0 9px">Hours by job and technician</div><div id="allocationSummary" class="summary-table"></div></div>
@@ -397,12 +409,13 @@
           <div class="job-directory-toolbar"><div class="toolbar"><div class="field"><label for="jobDirectorySearch">Search jobs</label><input id="jobDirectorySearch" type="search" list="jobDirectoryOptions" placeholder="Choose or search a job number/name"><datalist id="jobDirectoryOptions"></datalist></div></div><div class="report-actions"><button type="button" class="secondary-btn" id="jobFiltersOpen">☷ Filters</button><button type="button" class="primary-btn" id="addJobOpen">+ Add Job</button></div></div>
           <div id="jobNotice" class="notice hidden"></div><div id="jobList"></div>
         </section>
-        <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Admin time entry</h2><p class="panel-description">This form is available to admins once the database policy allows admins to create entries for other technicians.</p></div></div><div class="notice">Admin allocations for another technician are not enabled yet. Admin access in the app does not automatically grant permission to create entries for other users, so the database permissions need to be checked first.</div><p class="small muted">To enable this safely, verify the Supabase <code>time_entries</code> access policies first, then add an admin-only permission for allocations made on behalf of another technician.</p></section>
       </section>
       <section id="page-people" class="page">
         <section class="panel">
           <div class="panel-head"><div><h2 class="panel-title">People directory</h2><p class="panel-description">Add people with or without login accounts. Deactivating a person keeps their historical allocations.</p></div><button class="primary-btn" id="newPersonBtn" type="button">+ Add person</button></div>
           <div id="peopleNotice" class="notice hidden"></div>
+          <div class="people-toolbar"><div class="field"><label for="peopleSearch">Search people</label><input id="peopleSearch" type="search" placeholder="Search by name or account status"></div></div>
+          <p class="small muted" style="margin:0 0 14px">People can be added before they have an account. Once someone signs up and their profile appears here, edit their person record and select their login account to link it.</p>
           <form id="personForm" class="hidden">
             <input id="personId" type="hidden">
             <div class="form-grid">
@@ -431,9 +444,22 @@
         </section>
       </section>
       <section id="page-audit" class="page">
-        <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Change history</h2><p class="panel-description">Recent changes to people and time entries, with the actor and stored before/after values.</p></div><button class="secondary-btn" id="refreshAuditBtn" type="button">Refresh</button></div><div id="auditNotice" class="notice hidden"></div><div id="auditList"></div></section>
+        <section class="panel">
+          <div class="panel-head"><div><h2 class="panel-title">Change history</h2><p class="panel-description">A readable timeline of who changed what, and when.</p></div><button class="secondary-btn" id="refreshAuditBtn" type="button">Refresh</button></div>
+          <div id="auditNotice" class="notice hidden"></div>
+          <div class="audit-filters">
+            <div class="field"><label for="auditSearch">Search history</label><input id="auditSearch" type="search" placeholder="Search names, jobs or details"></div>
+            <div class="field"><label for="auditPersonFilter">Person affected</label><select id="auditPersonFilter"><option value="">All people</option></select></div>
+            <div class="field"><label for="auditActorFilter">Changed by</label><select id="auditActorFilter"><option value="">Anyone</option></select></div>
+            <div class="field"><label for="auditFrom">From</label><input id="auditFrom" type="date"></div>
+            <div class="field"><label for="auditTo">To</label><input id="auditTo" type="date"></div>
+            <div class="audit-filter-actions"><button class="secondary-btn" id="auditFiltersReset" type="button">Clear filters</button></div>
+          </div>
+          <div id="auditResultCount" class="small muted" style="margin:0 0 8px"></div>
+          <div id="auditList"></div>
+        </section>
       </section>
-    </main>
+    </div></main>
     <nav class="mobile-nav" id="mobileNav">
       <button data-page="log" class="active"><span class="nav-icon">+</span>Allocate</button>
       <button data-page="entries"><span class="nav-icon">[ ]</span>My allocations</button>
@@ -484,7 +510,7 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id);
   let passwordRecoveryMode = false;
-  const state = { user:null, profile:null, isAdmin:false, jobs:[], entries:[], reportRows:[], techChart:null, jobChart:null, weekChart:null, mixChart:null, calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected:null, reportCalendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), reportCalendarSelected:null, jobEditingId:null, jobDetailId:null, jobDetailRows:[], jobDetailLoading:false, jobStats:{}, jobTechnicians:[], people:[], selectedPersonId:null, editingPersonId:null, personEntries:[] };
+  const state = { user:null, profile:null, isAdmin:false, jobs:[], entries:[], reportRows:[], techChart:null, jobChart:null, weekChart:null, mixChart:null, calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected:null, reportCalendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), reportCalendarSelected:null, jobEditingId:null, jobDetailId:null, jobDetailRows:[], jobDetailLoading:false, jobStats:{}, jobTechnicians:[], people:[], selectedPersonId:null, editingPersonId:null, personEntries:[], auditRows:[], auditActors:new Map(), auditPeople:new Map() };
   const pageMeta = {
     log:['FIELD WORKSPACE','Allocate hours','Choose the job, date and hours. That’s it.'],
     entries:['YOUR ALLOCATIONS','My allocated time','View or update your allocations.'],
@@ -746,7 +772,7 @@
 
   function goPage(page) {
     if(!pageMeta[page] || (['reports','jobs','people','audit'].includes(page)&&!state.isAdmin)) page='log';
-    if(page!=='reports'){$('reportFilterFloat').classList.add('hidden');$('reportFilterToggle').dataset.minimized='true';}if(page!=='jobs'){$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.add('hidden');}
+    if(page!=='reports'){$('reportFilterFloat').classList.add('hidden');$('reportFilterToggle').dataset.minimized='true';$('reportFilterToggle').classList.remove('hidden');}if(page!=='jobs'){$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.add('hidden');}
     window.scrollTo({top:0,left:0,behavior:'auto'});
     if(document.scrollingElement)document.scrollingElement.scrollTop=0;
     if($('mainContent'))$('mainContent').scrollTop=0;
@@ -965,7 +991,8 @@
     renderPeople();
   }
   function renderPeople() {
-    const rows=state.people;
+    const term=($('peopleSearch')?.value||'').trim().toLowerCase();
+    const rows=state.people.filter(p=>!term||`${p.full_name||''} ${p.linked_user_id?'linked account':'no account linked'} ${p.active?'active':'inactive'}`.toLowerCase().includes(term));
     $('peopleList').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Person</th><th>Login account</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows.map(p=>`<tr><td><strong>${esc(p.full_name)}</strong></td><td>${p.linked_user_id?'Linked':'No account linked'}</td><td><span class="pill">${p.active?'Active':'Inactive'}</span></td><td><div class="report-actions"><button class="secondary-btn edit-person" data-id="${esc(p.id)}" type="button">Edit</button><button class="secondary-btn person-hours" data-id="${esc(p.id)}" type="button">Add hours</button><button class="secondary-btn toggle-person" data-id="${esc(p.id)}" data-active="${p.active?'true':'false'}" type="button">${p.active?'Deactivate':'Reactivate'}</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty"><strong>No people added yet</strong>Add a person to start allocating hours on their behalf.</div>';
   }
   function resetPersonForm(){ $('personForm').reset();$('personId').value='';$('personLinkedUser').value='';$('personForm').classList.add('hidden');$('savePersonBtn').textContent='Save person';state.editingPersonId=null; }
@@ -977,7 +1004,64 @@
   async function savePersonEntry(event){event.preventDefault();hideNotice('personEntryNotice');const id=$('personEntryId').value,payload={person_id:$('personEntryPerson').value,job_id:$('personEntryJob').value,work_date:$('personEntryDate').value,hours:Number($('personEntryHours').value),description:$('personEntryDescription').value.trim()||null};if(!payload.person_id||!payload.job_id||!payload.work_date||!Number.isFinite(payload.hours)||payload.hours<=0||payload.hours>24){showNotice('personEntryNotice','Choose a person, job, date and valid hours (0.25–24).','error');return;}try{const result=id?await sb.from('time_entries').update(payload).eq('id',id):await sb.from('time_entries').insert(payload);if(result.error)throw result.error;resetPersonEntryForm();await loadPersonEntries(payload.person_id);await loadEntries();showNotice('personEntryNotice',id?'Allocation updated.':'Hours allocated.','success');}catch(e){showNotice('personEntryNotice',friendlyError(e),'error');}}
   async function editPersonEntry(id,personId){const {data,error}=await sb.from('time_entries').select('id,person_id,job_id,work_date,hours,description').eq('id',id).single();if(error)throw error;$('personEntryId').value=data.id;$('personEntryPerson').value=data.person_id;$('personEntryJob').value=data.job_id;$('personEntryDate').value=data.work_date;$('personEntryHours').value=data.hours;$('personEntryDescription').value=data.description||'';$('savePersonEntryBtn').textContent='Save changes';$('cancelPersonEntryBtn').classList.remove('hidden');state.selectedPersonId=personId;}
   async function deletePersonEntry(id){if(!confirm('Delete this allocation? This cannot be undone.'))return;const {error}=await sb.from('time_entries').delete().eq('id',id);if(error)throw error;await loadPersonEntries(state.selectedPersonId);await loadEntries();showNotice('personEntryNotice','Allocation deleted.','success');}
-  async function loadAuditLog(){hideNotice('auditNotice');const {data,error}=await sb.from('audit_log').select('id,entity_type,entity_id,old_person_id,new_person_id,action,actor_user_id,old_data,new_data,changed_at').order('changed_at',{ascending:false}).limit(250);if(error)throw error;const rows=data||[];const actorIds=[...new Set(rows.map(r=>r.actor_user_id).filter(Boolean))];const personIds=[...new Set(rows.flatMap(r=>[r.old_person_id,r.new_person_id,(r.entity_type==='people'?r.entity_id:null)]).filter(Boolean))];const actors=new Map(),people=new Map();if(actorIds.length){const x=await sb.from('profiles').select('id,full_name').in('id',actorIds);(x.data||[]).forEach(v=>actors.set(v.id,v.full_name));}if(personIds.length){const x=await sb.from('people').select('id,full_name').in('id',personIds);(x.data||[]).forEach(v=>people.set(v.id,v.full_name));} $('auditList').innerHTML=rows.length?rows.map(r=>{const actor=actors.get(r.actor_user_id)|| (r.actor_user_id?'User '+String(r.actor_user_id).slice(0,8):'System / unknown');const person=people.get(r.new_person_id||r.old_person_id||(r.entity_type==='people'?r.entity_id:null))||r.entity_type;return `<details class="audit-row" style="padding:13px 0;border-bottom:1px solid var(--line)"><summary><strong>${esc(r.action)} · ${esc(r.entity_type)}</strong><span class="muted"> — ${esc(person)} · ${esc(actor)} · ${esc(new Date(r.changed_at).toLocaleString())}</span></summary><div class="grid two-col" style="margin-top:12px"><div><strong>Before</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">${esc(r.old_data?JSON.stringify(r.old_data,null,2):'—')}</pre></div><div><strong>After</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">${esc(r.new_data?JSON.stringify(r.new_data,null,2):'—')}</pre></div></div></details>`}).join(''):'<div class="empty"><strong>No audit records found</strong>Changes will appear here after the audit triggers record them.</div>';}
+  async function loadAuditLog(){
+    hideNotice('auditNotice');
+    const {data,error}=await sb.from('audit_log').select('id,entity_type,entity_id,old_person_id,new_person_id,action,actor_user_id,old_data,new_data,changed_at').order('changed_at',{ascending:false}).limit(500);
+    if(error)throw error;
+    state.auditRows=data||[];
+    const rows=state.auditRows;
+    const actorIds=[...new Set(rows.map(r=>r.actor_user_id).filter(Boolean))];
+    const personIds=[...new Set(rows.flatMap(r=>[r.old_person_id,r.new_person_id,(r.entity_type==='people'?r.entity_id:null)]).filter(Boolean))];
+    state.auditActors=new Map(); state.auditPeople=new Map();
+    if(actorIds.length){const x=await sb.from('profiles').select('id,full_name').in('id',actorIds);if(x.error)throw x.error;(x.data||[]).forEach(v=>state.auditActors.set(v.id,v.full_name||'User'));}
+    if(personIds.length){const x=await sb.from('people').select('id,full_name').in('id',personIds);if(x.error)throw x.error;(x.data||[]).forEach(v=>state.auditPeople.set(v.id,v.full_name));}
+    const peopleOptions='<option value="">All people</option>'+[...state.auditPeople.entries()].sort((a,b)=>a[1].localeCompare(b[1])).map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join('');
+    const actorOptions='<option value="">Anyone</option>'+[...state.auditActors.entries()].sort((a,b)=>a[1].localeCompare(b[1])).map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join('');
+    $('auditPersonFilter').innerHTML=peopleOptions;$('auditActorFilter').innerHTML=actorOptions;
+    renderAuditLog();
+  }
+  function auditEventText(r,actor,person){
+    const data=r.new_data||r.old_data||{};
+    if(r.entity_type==='time_entries'){
+      const target=person||'a person'; const job=state.jobs.find(j=>String(j.id)===String(data.job_id));
+      const jobText=job?`${job.job_code||'Job'}${job.job_name?' · '+job.job_name:''}`:'a job';
+      const hours=data.hours!=null?`${fmtHours(data.hours)} hours`: 'an allocation';
+      if(r.action==='created')return `${actor} created a time entry of ${hours} for ${target} on ${jobText}${data.work_date?' ('+fmtDate(data.work_date)+')':''}.`;
+      if(r.action==='deleted')return `${actor} deleted a time entry for ${target} (${hours}${job?' on '+jobText:''}).`;
+      const old=r.old_data||{},changes=[];
+      if(old.hours!==data.hours)changes.push(`hours from ${fmtHours(old.hours)} to ${fmtHours(data.hours)}`);
+      if(old.work_date!==data.work_date)changes.push(`date from ${fmtDate(old.work_date)} to ${fmtDate(data.work_date)}`);
+      if(old.job_id!==data.job_id)changes.push(`job to ${jobText}`);
+      if(old.description!==data.description)changes.push('notes');
+      return `${actor} updated a time entry for ${target}${changes.length?' — changed '+changes.join(', '):''}.`;
+    }
+    const name=(r.new_data||r.old_data||{}).full_name||person||'a person';
+    if(r.action==='created')return `${actor} added ${name} to the People directory.`;
+    if(r.action==='deleted')return `${actor} deleted the person record for ${name}.`;
+    const old=r.old_data||{},next=r.new_data||{},changes=[];
+    if(old.full_name!==next.full_name)changes.push('name');
+    if(old.linked_user_id!==next.linked_user_id)changes.push('login account link');
+    if(old.active!==next.active)changes.push(next.active?'reactivated the record':'deactivated the record');
+    return `${actor} updated ${name}${changes.length?' — '+changes.join(', '):''}.`;
+  }
+  function renderAuditLog(){
+    const term=($('auditSearch').value||'').trim().toLowerCase(),personId=$('auditPersonFilter').value,actorId=$('auditActorFilter').value,from=$('auditFrom').value,to=$('auditTo').value;
+    const filtered=state.auditRows.filter(r=>{
+      const pid=r.new_person_id||r.old_person_id||(r.entity_type==='people'?r.entity_id:'');
+      if(personId&&String(pid)!==String(personId))return false;
+      if(actorId&&String(r.actor_user_id)!==String(actorId))return false;
+      const day=String(r.changed_at||'').slice(0,10);if(from&&day<from)return false;if(to&&day>to)return false;
+      const actor=state.auditActors.get(r.actor_user_id)||'System / unknown',person=state.auditPeople.get(pid)||'';
+      const text=`${auditEventText(r,actor,person)} ${JSON.stringify(r.old_data||{})} ${JSON.stringify(r.new_data||{})}`.toLowerCase();
+      return !term||text.includes(term);
+    });
+    $('auditResultCount').textContent=`Showing ${filtered.length} of ${state.auditRows.length} recorded changes`;
+    $('auditList').innerHTML=filtered.length?filtered.map(r=>{
+      const pid=r.new_person_id||r.old_person_id||(r.entity_type==='people'?r.entity_id:null),actor=state.auditActors.get(r.actor_user_id)||(r.actor_user_id?'User '+String(r.actor_user_id).slice(0,8):'System / unknown'),person=state.auditPeople.get(pid)||((r.new_data||r.old_data||{}).full_name)||'Unknown person';
+      const description=auditEventText(r,actor,person);
+      return `<details class="audit-event"><summary><div class="audit-event-title">${esc(description)}</div><div class="audit-event-meta">${esc(new Date(r.changed_at).toLocaleString())} · ${esc(r.entity_type==='time_entries'?'Time entry':'Person record')}</div></summary><div class="audit-event-details grid two-col"><div><strong>Before</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">${esc(r.old_data?JSON.stringify(r.old_data,null,2):'—')}</pre></div><div><strong>After</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">${esc(r.new_data?JSON.stringify(r.new_data,null,2):'—')}</pre></div></div></details>`;
+    }).join(''):'<div class="empty"><strong>No matching history</strong>Try changing the search terms or filters.</div>';
+  }
 
   async function openApp(user) {
     if (!user) return;
@@ -1117,17 +1201,21 @@
     });
   }
   $('jobFormModal').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea'))setTimeout(()=>keepJobFieldVisible(e.target),120);});
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{const field=$('jobFormModal').querySelector('input:focus,select:focus,textarea:focus');if(field)setTimeout(()=>keepJobFieldVisible(field),80);});$('jobDirectorySearch').addEventListener('input',renderJobDirectory);$('jobDirectoryStatus').addEventListener('change',renderJobDirectory);$('jobDirectoryTech').addEventListener('change',renderJobDirectory);$('jobFiltersReset').addEventListener('click',()=>{$('jobDirectorySearch').value='';$('jobDirectoryStatus').value='active';$('jobDirectoryTech').value='';renderJobDirectory();});$('jobFiltersOpen').addEventListener('click',()=>{const panel=$('jobFilterFloat'),opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('jobFilterToggle').classList.toggle('hidden',opening);$('jobFilterToggle').setAttribute('aria-expanded',String(opening));});$('jobFilterToggle').addEventListener('click',()=>{$('jobFilterFloat').classList.remove('hidden');$('jobFilterToggle').classList.add('hidden');$('jobFilterToggle').setAttribute('aria-expanded','true');});$('jobFilterClose').addEventListener('click',()=>{$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.remove('hidden');$('jobFilterToggle').setAttribute('aria-expanded','false');});$('reportFiltersOpen').addEventListener('click',()=>{const panel=$('reportFilterFloat'),opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('reportFilterToggle').classList.toggle('hidden',opening);$('reportFilterToggle').dataset.minimized=String(!opening);$('reportFilterToggle').setAttribute('aria-expanded',String(opening));});
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{const field=$('jobFormModal').querySelector('input:focus,select:focus,textarea:focus');if(field)setTimeout(()=>keepJobFieldVisible(field),80);});$('jobDirectorySearch').addEventListener('input',renderJobDirectory);$('jobDirectoryStatus').addEventListener('change',renderJobDirectory);$('jobDirectoryTech').addEventListener('change',renderJobDirectory);$('jobFiltersReset').addEventListener('click',()=>{$('jobDirectorySearch').value='';$('jobDirectoryStatus').value='active';$('jobDirectoryTech').value='';renderJobDirectory();});$('jobFiltersOpen').addEventListener('click',()=>{const panel=$('jobFilterFloat'),opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('jobFilterToggle').classList.toggle('hidden',opening);$('jobFilterToggle').setAttribute('aria-expanded',String(opening));});$('jobFilterToggle').addEventListener('click',()=>{$('jobFilterFloat').classList.remove('hidden');$('jobFilterToggle').classList.add('hidden');$('jobFilterToggle').setAttribute('aria-expanded','true');});$('jobFilterClose').addEventListener('click',()=>{$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.remove('hidden');$('jobFilterToggle').setAttribute('aria-expanded','false');});function positionReportFilter(anchor){const panel=$('reportFilterFloat'),rect=anchor.getBoundingClientRect(),width=Math.min(370,window.innerWidth-24);panel.style.width=width+'px';panel.style.left=Math.max(12,Math.min(rect.right-width,window.innerWidth-width-12))+'px';panel.style.top=Math.min(rect.bottom+8,window.innerHeight-panel.offsetHeight-12)+'px';panel.style.right='auto';panel.style.bottom='auto';}
+  function openReportFilter(anchor){const panel=$('reportFilterFloat');panel.classList.remove('hidden');positionReportFilter(anchor||$('reportFiltersOpen'));$('reportFilterToggle').classList.add('hidden');$('reportFilterToggle').dataset.minimized='false';$('reportFilterToggle').setAttribute('aria-expanded','true');}
+  $('reportFiltersOpen').addEventListener('click',()=>{const panel=$('reportFilterFloat');if(panel.classList.contains('hidden'))openReportFilter($('reportFiltersOpen'));else{panel.classList.add('hidden');$('reportFilterToggle').classList.remove('hidden');$('reportFilterToggle').dataset.minimized='true';$('reportFilterToggle').setAttribute('aria-expanded','false');}});
   $('reportFilterToggle').dataset.minimized='true';
   $('reportFilterFloat').classList.add('hidden');
   $('reportFilterClose').addEventListener('click',()=>{$('reportFilterFloat').classList.add('hidden');$('reportFilterToggle').dataset.minimized='true';$('reportFilterToggle').classList.remove('hidden');$('reportFilterToggle').setAttribute('aria-expanded','false');});
-  $('reportFilterToggle').addEventListener('click',()=>{$('reportFilterFloat').classList.remove('hidden');$('reportFilterToggle').dataset.minimized='false';$('reportFilterToggle').classList.add('hidden');$('reportFilterFloat').style.left='';$('reportFilterFloat').style.top='';$('reportFilterFloat').style.right='18px';$('reportFilterFloat').style.bottom=window.matchMedia('(max-width:760px)').matches?'88px':'20px';$('reportFilterToggle').setAttribute('aria-expanded','true');});
+  $('reportFilterToggle').addEventListener('click',()=>openReportFilter($('reportFiltersOpen')));
+  window.addEventListener('resize',()=>{if(!$('reportFilterFloat').classList.contains('hidden'))positionReportFilter($('reportFiltersOpen'));});
   document.addEventListener('click',e=>{const panel=$('reportFilterFloat');if(!panel.classList.contains('hidden')&&!panel.contains(e.target)&&!$('reportFilterToggle').contains(e.target)&&!$('reportFiltersOpen').contains(e.target)&&!e.target.closest('[data-date-preset^="floating-report:"]')){panel.classList.add('hidden');$('reportFilterToggle').dataset.minimized='true';$('reportFilterToggle').classList.remove('hidden');$('reportFilterToggle').setAttribute('aria-expanded','false');}});
   ['floatingReportFrom','floatingReportTo'].forEach((id,i)=>$(id).addEventListener('change',()=>{const target=i===0?'reportFrom':'reportTo';$(target).value=$(id).value;setCustomPresetOnDateChange('report');loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));
   ['floatingReportTech','floatingReportJob'].forEach((id,i)=>$(id).addEventListener('change',()=>{const target=i===0?'reportTech':'reportJob';$(target).value=$(id).value;loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));
   $('floatingReportReset').addEventListener('click',()=>{$('clearReportFilters').click();syncFloatingReportFilters();});
   $('clearReportFilters').addEventListener('click',()=>{setTodayDefaults();$('reportTech').value='';$('reportJob').value='';markDatePreset('report','all');syncFloatingReportFilters();loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));});
   ['reportFrom','reportTo'].forEach(id=>$(id).addEventListener('change',()=>{setCustomPresetOnDateChange('report');loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));['reportTech','reportJob'].forEach(id=>$(id).addEventListener('change',()=>{syncFloatingReportFilters();loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));
+  document.querySelectorAll('[data-report-jump]').forEach(el=>el.addEventListener('click',()=>$(el.dataset.reportJump)?.scrollIntoView({behavior:'smooth',block:'start'})));
   document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>goPage(el.dataset.page)));
   document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>goPage(el.dataset.go)));
   document.addEventListener('click',e=>{if(!$('jobFilterFloat').classList.contains('hidden')&&!$('jobFilterFloat').contains(e.target)&&!$('jobFiltersOpen').contains(e.target)&&!$('jobFilterToggle').contains(e.target)){$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.remove('hidden');$('jobFilterToggle').setAttribute('aria-expanded','false');}});
@@ -1139,12 +1227,15 @@
     const deleteJobButton=e.target.closest('.delete-job');if(deleteJobButton)deleteJob(deleteJobButton.dataset.id).catch(err=>showNotice('jobNotice',friendlyError(err),'error'));
     const details=e.target.closest('.job-details-btn');if(details)showJobDetails(details.dataset.id).catch(err=>showNotice('jobNotice',friendlyError(err),'error'));
   });
+  $('peopleSearch').addEventListener('input',renderPeople);
   $('newPersonBtn').addEventListener('click',()=>{resetPersonForm();$('personForm').classList.remove('hidden');$('personName').focus();});
   $('cancelPersonBtn').addEventListener('click',resetPersonForm);
   $('personForm').addEventListener('submit',savePerson);
   $('personEntryForm').addEventListener('submit',savePersonEntry);
   $('cancelPersonEntryBtn').addEventListener('click',resetPersonEntryForm);
   $('refreshAuditBtn').addEventListener('click',()=>loadAuditLog().catch(e=>showNotice('auditNotice',friendlyError(e),'error')));
+  ['auditSearch','auditPersonFilter','auditActorFilter','auditFrom','auditTo'].forEach(id=>$(id).addEventListener(id==='auditSearch'?'input':'change',renderAuditLog));
+  $('auditFiltersReset').addEventListener('click',()=>{['auditSearch','auditPersonFilter','auditActorFilter','auditFrom','auditTo'].forEach(id=>$(id).value='');renderAuditLog();});
   $('personEntryPerson').addEventListener('change',e=>{if(e.target.value)loadPersonEntries(e.target.value).catch(err=>showNotice('personEntryNotice',friendlyError(err),'error'));});
   document.addEventListener('click',e=>{
     const edit=e.target.closest('.edit-person');if(edit)editPerson(edit.dataset.id);
