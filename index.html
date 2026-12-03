@@ -152,6 +152,27 @@
     .report-filter-body .field label{font-size:11px}
     .report-filter-toggle{position:fixed;z-index:50;right:18px;bottom:20px;border:0;border-radius:99px;background:var(--blue);color:#fff;box-shadow:0 10px 28px #1e4ed866;padding:13px 17px;font-weight:850;display:flex;align-items:center;gap:8px}
     .report-filter-toggle.hidden{display:none!important}
+
+    .report-view-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+    .report-view-btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800;min-height:38px;cursor:pointer}
+    .report-view-btn:hover{border-color:var(--blue);color:var(--blue)}
+    .report-view-btn.active{background:var(--blue);border-color:var(--blue);color:#fff}
+    .report-view-all{margin-left:auto}
+    .report-current-label{font-size:11px;color:var(--muted);margin-top:10px;font-weight:700}
+    .report-view-panel{min-width:0}
+    .report-view-panel>.panel{margin-top:14px}
+    .job-status-group{margin-top:16px}
+    .job-status-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+    .job-status-heading h3{margin:0;font-size:14px;font-weight:900}
+    .job-status-heading span,.job-completed-count{font-size:11px;color:var(--muted);font-weight:750}
+    .job-completed-group{margin-top:20px;border:1px solid var(--border);border-radius:13px;background:var(--surface);overflow:hidden}
+    .job-completed-group>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;cursor:pointer;font-size:13px;font-weight:850;list-style:none}
+    .job-completed-group>summary::-webkit-details-marker{display:none}
+    .job-completed-group>summary:after{content:'＋';color:var(--muted);font-size:17px}
+    .job-completed-group[open]>summary:after{content:'−'}
+    .job-completed-group .completed-inner{padding:0 14px 14px;margin-top:0}
+    @media(max-width:760px){.report-view-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.report-view-btn{width:100%}.report-view-all{margin-left:0;grid-column:1/-1}.job-completed-group .completed-inner{padding:0 10px 10px}}
+
     .hidden{display:none!important}
     .logout-btn{padding:5px 8px;font-size:10px;min-height:28px;border-radius:8px;gap:5px}
     .user-chip{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:7px 10px 7px 7px}
@@ -372,7 +393,7 @@
 
       <section id="page-reports" class="page">
         <section class="panel">
-          <div class="panel-head"><div><h2 class="panel-title">Allocated hours</h2><p class="panel-description">See how hours are distributed by job and technician.</p></div><div class="report-actions"><button type="button" class="secondary-btn" id="reportFiltersOpen">☷ Filters</button><button class="secondary-btn" id="exportCsvBtn" type="button">↓ Export CSV</button></div></div>
+          <div class="panel-head"><div><h2 class="panel-title">Reports & insights</h2><p class="panel-description">Choose a report below. Your date, person and job filters apply to every view.</p></div><div class="report-actions"><button type="button" class="secondary-btn" id="reportFiltersOpen">☷ Filters</button><button class="secondary-btn" id="exportCsvBtn" type="button">↓ Export CSV</button></div></div>
           <div id="reportNotice" class="notice hidden"></div>
           <div class="hidden" aria-hidden="true">
             <input id="reportFrom" type="date"><input id="reportTo" type="date">
@@ -380,27 +401,30 @@
             <select id="reportJob"><option value="">All jobs</option></select>
             <button type="button" id="clearReportFilters">Reset filters</button>
           </div>
+          <div class="report-view-toolbar" role="group" aria-label="Choose a report">
+            <button type="button" class="report-view-btn active" data-report-view="overview" aria-pressed="true">Overview</button>
+            <button type="button" class="report-view-btn" data-report-view="job" aria-pressed="false">Hours by job</button>
+            <button type="button" class="report-view-btn" data-report-view="person" aria-pressed="false">Hours by person</button>
+            <button type="button" class="report-view-btn" data-report-view="mix" aria-pressed="false">Job mix</button>
+            <button type="button" class="report-view-btn" data-report-view="details" aria-pressed="false">Detailed allocations</button>
+            <button type="button" class="report-view-btn report-view-all" data-report-view="all" aria-pressed="false">Show all</button>
+          </div>
+          <div class="report-current-label" id="reportCurrentLabel">Overview · total hours, job breakdown and allocation calendar</div>
         </section>
-        <section class="panel report-shortcuts" aria-label="Report shortcuts">
-          <div class="panel-head"><div><h2 class="panel-title">Quick reports</h2><p class="panel-description">Jump straight to the information you need.</p></div></div>
-          <div class="report-actions"><button type="button" class="secondary-btn" data-report-jump="allocationSummary">Hours by job and person</button><button type="button" class="secondary-btn" data-report-jump="reportCalendarGrid">Allocation calendar</button><button type="button" class="secondary-btn" data-report-jump="jobChart">Hours by job</button><button type="button" class="secondary-btn" data-report-jump="techChart">Hours by person</button><button type="button" class="secondary-btn" data-report-jump="reportTable">Detailed allocations</button></div>
-        </section>
-        <section class="report-summary">
-          <div class="report-total"><div class="report-total-label">Total hours allocated</div><div class="report-total-value" id="reportHours">0</div><div class="report-total-note" id="reportSummaryNote">For selected filters</div></div>
-          <div class="report-summary-breakdown"><div class="panel-title" style="margin:2px 0 9px">Hours by job and technician</div><div id="allocationSummary" class="summary-table"></div></div>
-        </section>
-        <section class="panel report-calendar"><div class="panel-head"><div><h2 class="panel-title">Allocation calendar</h2><p class="panel-description">Choose a day to see the job, technician and hours.</p></div></div>
-          <div class="calendar-toolbar"><button class="secondary-btn" id="reportCalendarPrev" type="button" aria-label="Previous month">Previous</button><div class="calendar-title" id="reportCalendarMonthTitle">This month</div><button class="secondary-btn" id="reportCalendarNext" type="button" aria-label="Next month">Next</button></div>
-          <div id="reportCalendarGrid" class="calendar-grid" aria-label="Allocation calendar"></div><div class="calendar-detail" id="reportCalendarDetail"></div>
-        </section>
-        <div class="grid two-col">
-          <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Hours by job</h2><p class="panel-description">Job code and name, ranked by hours.</p></div></div><div class="chart-box"><canvas id="jobChart"></canvas></div></section>
-          <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Hours by technician</h2><p class="panel-description">Total allocated hours per technician.</p></div></div><div class="chart-box"><canvas id="techChart"></canvas></div></section>
+        <div id="report-view-overview" class="report-view-panel">
+          <section class="report-summary">
+            <div class="report-total"><div class="report-total-label">Total hours allocated</div><div class="report-total-value" id="reportHours">0</div><div class="report-total-note" id="reportSummaryNote">For selected filters</div></div>
+            <div class="report-summary-breakdown"><div class="panel-title" style="margin:2px 0 9px">Hours by job and technician</div><div id="allocationSummary" class="summary-table"></div></div>
+          </section>
+          <section class="panel report-calendar"><div class="panel-head"><div><h2 class="panel-title">Allocation calendar</h2><p class="panel-description">Choose a day to see the job, technician and hours.</p></div></div>
+            <div class="calendar-toolbar"><button class="secondary-btn" id="reportCalendarPrev" type="button" aria-label="Previous month">Previous</button><div class="calendar-title" id="reportCalendarMonthTitle">This month</div><button class="secondary-btn" id="reportCalendarNext" type="button" aria-label="Next month">Next</button></div>
+            <div id="reportCalendarGrid" class="calendar-grid" aria-label="Allocation calendar"></div><div class="calendar-detail" id="reportCalendarDetail"></div>
+          </section>
         </div>
-        <div class="grid two-col">
-          <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Hours by job mix</h2><p class="panel-description">Share of all allocated hours by job.</p></div></div><div class="chart-box short"><canvas id="mixChart"></canvas></div></section>
-        </div>
-        <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Detailed allocations</h2><p class="panel-description">Every allocation, with technician, job, date and notes.</p></div></div><div id="reportTable"></div></section>
+        <section id="report-view-job" class="panel report-view-panel hidden"><div class="panel-head"><div><h2 class="panel-title">Hours by job</h2><p class="panel-description">Jobs ranked by total allocated hours for the selected filters.</p></div></div><div class="chart-box"><canvas id="jobChart"></canvas></div></section>
+        <section id="report-view-person" class="panel report-view-panel hidden"><div class="panel-head"><div><h2 class="panel-title">Hours by person</h2><p class="panel-description">People ranked by total allocated hours, including people without login accounts.</p></div></div><div class="chart-box"><canvas id="techChart"></canvas></div></section>
+        <section id="report-view-mix" class="panel report-view-panel hidden"><div class="panel-head"><div><h2 class="panel-title">Job mix</h2><p class="panel-description">How the selected hours are distributed across jobs.</p></div></div><div class="chart-box short"><canvas id="mixChart"></canvas></div></section>
+        <section id="report-view-details" class="panel report-view-panel hidden"><div class="panel-head"><div><h2 class="panel-title">Detailed allocations</h2><p class="panel-description">Every matching allocation, with person, job, date and notes.</p></div></div><div id="reportTable"></div></section>
       </section>
 
       <section id="page-jobs" class="page">
@@ -485,7 +509,7 @@
     </div>
     <button type="button" id="jobFilterToggle" class="job-filter-toggle hidden" aria-expanded="false">☷ Filter jobs</button>
     <section id="jobFilterFloat" class="job-filter-float hidden" aria-label="Job filters"><div class="job-filter-head"><strong>Filter jobs</strong><button type="button" id="jobFilterClose" aria-label="Close job filters">×</button></div><div class="job-filter-body">
-      <div class="field"><label for="jobDirectoryStatus">Status</label><select id="jobDirectoryStatus"><option value="active">Active jobs</option><option value="all">All jobs</option><option value="complete">Completed jobs</option></select></div>
+      <div class="field"><label for="jobDirectoryStatus">Status</label><select id="jobDirectoryStatus"><option value="all">Active + completed</option><option value="active">Active jobs only</option><option value="complete">Completed jobs only</option></select></div>
       <div class="field"><label for="jobDirectoryTech">Technician</label><select id="jobDirectoryTech"><option value="">All technicians</option></select></div>
       <p class="small muted" id="jobFilterSummary">Shows each job’s total hours and the selected technician’s hours.</p>
       <button type="button" class="secondary-btn" id="jobFiltersReset">Reset filters</button>
@@ -586,9 +610,9 @@
 
   function renderJobDirectory() {
     const term=($('jobDirectorySearch')?.value||'').trim().toLowerCase();
-    const status=$('jobDirectoryStatus')?.value||'active';
+    const status=$('jobDirectoryStatus')?.value||'all';
     const selectedTech=$('jobDirectoryTech')?.value||'';
-    const jobs=state.jobs.filter(j=>{
+    const matches=state.jobs.filter(j=>{
       const active=j.active!==false;
       const matchesStatus=status==='all'||(status==='active'&&active)||(status==='complete'&&!active);
       const matchesTerm=!term||`${j.job_code||''} ${j.job_name||''} ${j.working_for||''} ${j.po_number||''} ${j.site_address||''}`.toLowerCase().includes(term);
@@ -596,10 +620,10 @@
       const matchesTech=!selectedTech||(stats.technicianIds||[]).includes(String(selectedTech));
       return matchesStatus&&matchesTerm&&matchesTech;
     });
-    $('jobCountPill').textContent=`${jobs.length} shown · ${state.jobs.length} total`;
-    const allHours=jobs.reduce((sum,j)=>sum+Number(selectedTech?(state.jobStats[String(j.id)]?.techHours?.[selectedTech]||0):(state.jobStats[String(j.id)]?.hours||0)),0);
-    $('jobFilterSummary').textContent=selectedTech?`${fmtHours(allHours)} hours across ${jobs.length} matching job${jobs.length===1?'':'s'} for this technician.`:`${fmtHours(allHours)} hours across ${jobs.length} matching job${jobs.length===1?'':'s'}.`;
-    $('jobList').innerHTML=jobs.length?`<div class="job-directory-cards">${jobs.map(j=>{
+    $('jobCountPill').textContent=`${matches.length} shown · ${state.jobs.length} total`;
+    const allHours=matches.reduce((sum,j)=>sum+Number(selectedTech?(state.jobStats[String(j.id)]?.techHours?.[selectedTech]||0):(state.jobStats[String(j.id)]?.hours||0)),0);
+    $('jobFilterSummary').textContent=selectedTech?`${fmtHours(allHours)} hours across ${matches.length} matching job${matches.length===1?'':'s'} for this technician.`:`${fmtHours(allHours)} hours across ${matches.length} matching job${matches.length===1?'':'s'}.`;
+    const card=j=>{
       const stats=state.jobStats[String(j.id)]||{hours:0,count:0,technicians:[],technicianCount:0,techHours:{},technicianIds:[]};
       const total=selectedTech?Number(stats.techHours?.[selectedTech]||0):Number(stats.hours||0), techs=stats.technicians||[], techCount=stats.technicianCount||techs.length;
       const isDetail=String(state.jobDetailId)===String(j.id);
@@ -607,7 +631,16 @@
       const techSummary=techs.length?`${techs.slice(0,2).join(', ')}${techs.length>2?` +${techs.length-2} more`:''}`:(techCount?'Technician names unavailable':'No technicians yet');
       const meta=[j.working_for?`Working for: ${j.working_for}`:'',j.po_number?`PO: ${j.po_number}`:'',`Quoted: ${j.quoted==='yes'?'Yes':j.quoted==='no'?'No':'Not specified'}`,j.site_address||''].filter(Boolean).join(' · ');
       return `<article class="job-directory-card"><div class="job-directory-card-top"><div style="min-width:0"><div class="job-directory-code">${esc(j.job_code||'No job code')}</div><div class="job-directory-name">${esc(j.job_name||'Unnamed job')}</div></div><span class="pill" style="flex-shrink:0;${j.active===false?'background:var(--surface-2);color:var(--muted)':''}">${j.active===false?'Completed':'Active'}</span></div>${meta?`<div class="job-card-techs">${esc(meta)}</div>`:''}${j.notes?`<div class="job-card-techs">${esc(j.notes)}</div>`:''}<div class="job-card-meta"><strong>${esc(fmtHours(total))} h</strong> ${selectedTech?'for selected technician':'allocated total'} <span aria-hidden="true">·</span> ${techCount} technician${techCount===1?'':'s'}</div><div class="job-card-techs"><strong>Worked on by:</strong> ${esc(techSummary)}</div><div class="job-card-actions"><button class="secondary-btn job-details-btn" data-id="${esc(j.id)}" type="button" aria-expanded="${isDetail?'true':'false'}">${isDetail?'Hide details ↑':'View details ↓'}</button><button class="icon-btn small-icon edit-job" data-id="${esc(j.id)}" type="button" aria-label="Edit ${esc(j.job_code||'job')}" title="Edit job">✎</button><button class="icon-btn small-icon toggle-job" data-id="${esc(j.id)}" data-active="${j.active===false?'false':'true'}" type="button" aria-label="${j.active===false?'Reopen':'Mark complete'} ${esc(j.job_code||'job')}" title="${j.active===false?'Reopen job':'Mark complete'}">${j.active===false?'↻':'✓'}</button><button class="icon-btn small-icon danger-btn delete-job" data-id="${esc(j.id)}" type="button" aria-label="Delete ${esc(j.job_code||'job')}" title="Delete job">⌫</button></div>${details}</article>`;
-    }).join('')}</div>`:'<div class="empty"><strong>No matching jobs</strong>Try another search, status, or technician filter.</div>';
+    };
+    const active=matches.filter(j=>j.active!==false), completed=matches.filter(j=>j.active===false);
+    const group=(title,items,extra='')=>items.length?`<section class="job-status-group ${extra}"><div class="job-status-heading"><h3>${title}</h3><span>${items.length} job${items.length===1?'':'s'}</span></div><div class="job-directory-cards">${items.map(card).join('')}</div></section>`:'';
+    let html='';
+    if(status==='all'){
+      html=group('Active jobs',active);
+      if(completed.length)html+=`<details class="job-completed-group" ${term&&!active.length?'open':''}><summary><span>Completed jobs</span><span class="job-completed-count">${completed.length} job${completed.length===1?'':'s'}</span></summary>${group('Completed jobs',completed,'completed-inner')}</details>`;
+    } else if(status==='active') html=group('Active jobs',active);
+    else html=group('Completed jobs',completed);
+    $('jobList').innerHTML=html||'<div class="empty"><strong>No matching jobs</strong>Try another search, status, or technician filter.</div>';
   }
   function renderJobDetailContent(job,rows) {
     const total=rows.reduce((sum,e)=>sum+Number(e.hours||0),0);
@@ -1201,7 +1234,7 @@
     });
   }
   $('jobFormModal').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea'))setTimeout(()=>keepJobFieldVisible(e.target),120);});
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{const field=$('jobFormModal').querySelector('input:focus,select:focus,textarea:focus');if(field)setTimeout(()=>keepJobFieldVisible(field),80);});$('jobDirectorySearch').addEventListener('input',renderJobDirectory);$('jobDirectoryStatus').addEventListener('change',renderJobDirectory);$('jobDirectoryTech').addEventListener('change',renderJobDirectory);$('jobFiltersReset').addEventListener('click',()=>{$('jobDirectorySearch').value='';$('jobDirectoryStatus').value='active';$('jobDirectoryTech').value='';renderJobDirectory();});$('jobFiltersOpen').addEventListener('click',()=>{const panel=$('jobFilterFloat'),opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('jobFilterToggle').classList.toggle('hidden',opening);$('jobFilterToggle').setAttribute('aria-expanded',String(opening));});$('jobFilterToggle').addEventListener('click',()=>{$('jobFilterFloat').classList.remove('hidden');$('jobFilterToggle').classList.add('hidden');$('jobFilterToggle').setAttribute('aria-expanded','true');});$('jobFilterClose').addEventListener('click',()=>{$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.remove('hidden');$('jobFilterToggle').setAttribute('aria-expanded','false');});function positionReportFilter(anchor){const panel=$('reportFilterFloat'),rect=anchor.getBoundingClientRect(),width=Math.min(370,window.innerWidth-24);panel.style.width=width+'px';panel.style.left=Math.max(12,Math.min(rect.right-width,window.innerWidth-width-12))+'px';panel.style.top=Math.min(rect.bottom+8,window.innerHeight-panel.offsetHeight-12)+'px';panel.style.right='auto';panel.style.bottom='auto';}
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{const field=$('jobFormModal').querySelector('input:focus,select:focus,textarea:focus');if(field)setTimeout(()=>keepJobFieldVisible(field),80);});$('jobDirectorySearch').addEventListener('input',renderJobDirectory);$('jobDirectoryStatus').addEventListener('change',renderJobDirectory);$('jobDirectoryTech').addEventListener('change',renderJobDirectory);$('jobFiltersReset').addEventListener('click',()=>{$('jobDirectorySearch').value='';$('jobDirectoryStatus').value='all';$('jobDirectoryTech').value='';renderJobDirectory();});$('jobFiltersOpen').addEventListener('click',()=>{const panel=$('jobFilterFloat'),opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('jobFilterToggle').classList.toggle('hidden',opening);$('jobFilterToggle').setAttribute('aria-expanded',String(opening));});$('jobFilterToggle').addEventListener('click',()=>{$('jobFilterFloat').classList.remove('hidden');$('jobFilterToggle').classList.add('hidden');$('jobFilterToggle').setAttribute('aria-expanded','true');});$('jobFilterClose').addEventListener('click',()=>{$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.remove('hidden');$('jobFilterToggle').setAttribute('aria-expanded','false');});function positionReportFilter(anchor){const panel=$('reportFilterFloat'),rect=anchor.getBoundingClientRect(),width=Math.min(370,window.innerWidth-24);panel.style.width=width+'px';panel.style.left=Math.max(12,Math.min(rect.right-width,window.innerWidth-width-12))+'px';panel.style.top=Math.min(rect.bottom+8,window.innerHeight-panel.offsetHeight-12)+'px';panel.style.right='auto';panel.style.bottom='auto';}
   function openReportFilter(anchor){const panel=$('reportFilterFloat');panel.classList.remove('hidden');positionReportFilter(anchor||$('reportFiltersOpen'));$('reportFilterToggle').classList.add('hidden');$('reportFilterToggle').dataset.minimized='false';$('reportFilterToggle').setAttribute('aria-expanded','true');}
   $('reportFiltersOpen').addEventListener('click',()=>{const panel=$('reportFilterFloat');if(panel.classList.contains('hidden'))openReportFilter($('reportFiltersOpen'));else{panel.classList.add('hidden');$('reportFilterToggle').classList.remove('hidden');$('reportFilterToggle').dataset.minimized='true';$('reportFilterToggle').setAttribute('aria-expanded','false');}});
   $('reportFilterToggle').dataset.minimized='true';
@@ -1215,7 +1248,16 @@
   $('floatingReportReset').addEventListener('click',()=>{$('clearReportFilters').click();syncFloatingReportFilters();});
   $('clearReportFilters').addEventListener('click',()=>{setTodayDefaults();$('reportTech').value='';$('reportJob').value='';markDatePreset('report','all');syncFloatingReportFilters();loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));});
   ['reportFrom','reportTo'].forEach(id=>$(id).addEventListener('change',()=>{setCustomPresetOnDateChange('report');loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));['reportTech','reportJob'].forEach(id=>$(id).addEventListener('change',()=>{syncFloatingReportFilters();loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));
-  document.querySelectorAll('[data-report-jump]').forEach(el=>el.addEventListener('click',()=>$(el.dataset.reportJump)?.scrollIntoView({behavior:'smooth',block:'start'})));
+  const reportViewLabels={overview:'Overview · total hours, job breakdown and allocation calendar',job:'Hours by job · jobs ranked by allocated hours',person:'Hours by person · all people, including unlinked accounts',mix:'Job mix · share of hours by job',details:'Detailed allocations · individual matching time entries',all:'All reports · every report displayed together'};
+  function setReportView(view){
+    const valid=['overview','job','person','mix','details','all'];if(!valid.includes(view))view='overview';
+    valid.forEach(key=>{const panel=$(`report-view-${key}`);if(panel)panel.classList.toggle('hidden',view!=='all'&&view!==key);});
+    document.querySelectorAll('[data-report-view]').forEach(btn=>{const active=btn.dataset.reportView===view;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});
+    $('reportCurrentLabel').textContent=reportViewLabels[view];
+    [state.jobChart,state.techChart,state.mixChart].forEach(chart=>{if(chart)chart.resize();});
+  }
+  document.querySelectorAll('[data-report-view]').forEach(btn=>btn.addEventListener('click',()=>setReportView(btn.dataset.reportView)));
+  setReportView('overview');
   document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>goPage(el.dataset.page)));
   document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>goPage(el.dataset.go)));
   document.addEventListener('click',e=>{if(!$('jobFilterFloat').classList.contains('hidden')&&!$('jobFilterFloat').contains(e.target)&&!$('jobFiltersOpen').contains(e.target)&&!$('jobFilterToggle').contains(e.target)){$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.remove('hidden');$('jobFilterToggle').setAttribute('aria-expanded','false');}});
