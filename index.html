@@ -264,8 +264,8 @@
     @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}}
     @media(max-width:760px){.main{padding-top:16px}.topbar{gap:8px;align-items:flex-start}.top-actions{gap:5px}.user-chip{padding:5px 7px}.logout-btn{padding:4px 7px;font-size:10px;min-height:26px}.job-form-dialog{max-height:calc(100dvh - 16px);padding:10px}.job-form-dialog .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.job-form-dialog .field.full{grid-column:1/-1}.job-form-dialog .form-actions{display:flex;flex-wrap:wrap}.job-form-dialog .form-actions button{width:auto;min-height:36px}
       .app{display:block}.sidebar{display:none}.main{padding:19px 14px 92px}.topbar{align-items:flex-start;margin-bottom:20px}.topbar .top-actions{justify-content:flex-end}.user-chip{display:none}
-      .mobile-nav{position:fixed;z-index:20;left:10px;right:10px;bottom:10px;display:flex;justify-content:space-around;gap:3px;background:var(--navy);border:1px solid #ffffff20;border-radius:16px;padding:7px;box-shadow:0 12px 30px #09142a55}
-      .mobile-nav button{flex:1;border:0;background:transparent;color:#aab8d2;border-radius:10px;padding:9px 3px;font-size:10px;display:grid;justify-items:center;gap:3px}
+      .mobile-nav{position:fixed;z-index:20;left:10px;right:10px;bottom:10px;display:flex;justify-content:flex-start;overflow-x:auto;gap:3px;background:var(--navy);border:1px solid #ffffff20;border-radius:16px;padding:7px;box-shadow:0 12px 30px #09142a55}
+      .mobile-nav button{flex:0 0 auto;min-width:62px;border:0;background:transparent;color:#aab8d2;border-radius:10px;padding:9px 3px;font-size:10px;display:grid;justify-items:center;gap:3px}
       .mobile-nav button.active{background:#2878a8;color:white}.mobile-nav .nav-icon{font-size:17px}
       .stats{gap:10px}.stat-card{padding:14px}.stat-value{font-size:24px}.stat-icon{width:30px;height:30px}
       .panel{padding:16px;margin-bottom:14px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.three-col{grid-template-columns:1fr}
@@ -275,6 +275,7 @@
       .date-filter-fields{gap:8px}.date-filter-fields input[type="date"]{font-size:12px!important;padding:10px 5px}
     }
     @media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.stat-value{font-size:21px}.top-actions{gap:5px}.icon-btn{width:36px;height:36px}.job-directory-cards{grid-template-columns:minmax(0,1fr)}.job-directory-card{padding:10px}.job-card-actions button.icon-btn{width:32px;height:30px;min-width:32px;min-height:30px}}
+    .audit-row summary{cursor:pointer;padding:4px 0}.audit-row pre{background:var(--surface-2,rgba(120,140,160,.08));padding:10px;border-radius:8px}
   </style>
 </head>
 <body>
@@ -308,6 +309,8 @@
         <button data-page="entries"><span class="nav-icon">[ ]</span>My allocations</button>
         <button data-page="reports" class="admin-only hidden"><span class="nav-icon">[R]</span>Reports & insights</button>
         <button data-page="jobs" class="admin-only hidden"><span class="nav-icon">[J]</span>Job management</button>
+        <button data-page="people" class="admin-only hidden"><span class="nav-icon">[P]</span>People</button>
+        <button data-page="audit" class="admin-only hidden"><span class="nav-icon">[A]</span>Audit history</button>
       </nav></div>
       <div class="sidebar-bottom"><div class="secure-note"><span>*</span><span>Built for field teams<br><span style="opacity:.7">Hours, jobs and reporting in one place.</span></span></div></div>
     </aside>
@@ -396,12 +399,48 @@
         </section>
         <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Admin time entry</h2><p class="panel-description">This form is available to admins once the database policy allows admins to create entries for other technicians.</p></div></div><div class="notice">Admin allocations for another technician are not enabled yet. Admin access in the app does not automatically grant permission to create entries for other users, so the database permissions need to be checked first.</div><p class="small muted">To enable this safely, verify the Supabase <code>time_entries</code> access policies first, then add an admin-only permission for allocations made on behalf of another technician.</p></section>
       </section>
+      <section id="page-people" class="page">
+        <section class="panel">
+          <div class="panel-head"><div><h2 class="panel-title">People directory</h2><p class="panel-description">Add people with or without login accounts. Deactivating a person keeps their historical allocations.</p></div><button class="primary-btn" id="newPersonBtn" type="button">+ Add person</button></div>
+          <div id="peopleNotice" class="notice hidden"></div>
+          <form id="personForm" class="hidden">
+            <input id="personId" type="hidden">
+            <div class="form-grid">
+              <div class="field"><label for="personName">Full name *</label><input id="personName" maxlength="160" required placeholder="Full name"></div>
+              <div class="field"><label for="personLinkedUser">Login account (optional)</label><select id="personLinkedUser"><option value="">No linked account</option></select></div>
+            </div>
+            <div class="form-actions"><button type="button" class="secondary-btn" id="cancelPersonBtn">Cancel</button><button type="submit" class="primary-btn" id="savePersonBtn">Save person</button></div>
+          </form>
+          <div id="peopleList"></div>
+        </section>
+        <section class="panel" id="personAllocationPanel">
+          <div class="panel-head"><div><h2 class="panel-title" id="personAllocationTitle">Allocate hours for a person</h2><p class="panel-description">Choose a person above, then add or manage their allocations.</p></div></div>
+          <div id="personEntryNotice" class="notice hidden"></div>
+          <form id="personEntryForm">
+            <input id="personEntryId" type="hidden">
+            <div class="form-grid">
+              <div class="field"><label for="personEntryPerson">Person *</label><select id="personEntryPerson" required><option value="">Choose a person...</option></select></div>
+              <div class="field"><label for="personEntryJob">Job *</label><select id="personEntryJob" required><option value="">Choose a job...</option></select></div>
+              <div class="field"><label for="personEntryDate">Date *</label><input id="personEntryDate" type="date" required></div>
+              <div class="field"><label for="personEntryHours">Hours *</label><input id="personEntryHours" type="number" min="0.25" max="24" step="0.25" required placeholder="e.g. 8"></div>
+              <div class="field full"><label for="personEntryDescription">Notes (optional)</label><input id="personEntryDescription" maxlength="500" placeholder="Optional details about the work"></div>
+            </div>
+            <div class="form-actions"><button type="button" class="secondary-btn hidden" id="cancelPersonEntryBtn">Cancel edit</button><button type="submit" class="primary-btn" id="savePersonEntryBtn">Allocate hours</button></div>
+          </form>
+          <div id="personEntriesList"></div>
+        </section>
+      </section>
+      <section id="page-audit" class="page">
+        <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Change history</h2><p class="panel-description">Recent changes to people and time entries, with the actor and stored before/after values.</p></div><button class="secondary-btn" id="refreshAuditBtn" type="button">Refresh</button></div><div id="auditNotice" class="notice hidden"></div><div id="auditList"></div></section>
+      </section>
     </main>
     <nav class="mobile-nav" id="mobileNav">
       <button data-page="log" class="active"><span class="nav-icon">+</span>Allocate</button>
       <button data-page="entries"><span class="nav-icon">[ ]</span>My allocations</button>
       <button data-page="reports" class="admin-only hidden"><span class="nav-icon">[R]</span>Reports</button>
       <button data-page="jobs" class="admin-only hidden"><span class="nav-icon">[J]</span>Jobs</button>
+      <button data-page="people" class="admin-only hidden"><span class="nav-icon">[P]</span>People</button>
+      <button data-page="audit" class="admin-only hidden"><span class="nav-icon">[A]</span>Audit</button>
     </nav>
     <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
     <button type="button" id="reportFilterToggle" class="report-filter-toggle hidden" aria-expanded="false"><span>☷</span> Filter reports</button>
@@ -445,12 +484,14 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id);
   let passwordRecoveryMode = false;
-  const state = { user:null, profile:null, isAdmin:false, jobs:[], entries:[], reportRows:[], techChart:null, jobChart:null, weekChart:null, mixChart:null, calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected:null, reportCalendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), reportCalendarSelected:null, jobEditingId:null, jobDetailId:null, jobDetailRows:[], jobDetailLoading:false, jobStats:{}, jobTechnicians:[] };
+  const state = { user:null, profile:null, isAdmin:false, jobs:[], entries:[], reportRows:[], techChart:null, jobChart:null, weekChart:null, mixChart:null, calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected:null, reportCalendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), reportCalendarSelected:null, jobEditingId:null, jobDetailId:null, jobDetailRows:[], jobDetailLoading:false, jobStats:{}, jobTechnicians:[], people:[], selectedPersonId:null, editingPersonId:null, personEntries:[] };
   const pageMeta = {
     log:['FIELD WORKSPACE','Allocate hours','Choose the job, date and hours. That’s it.'],
     entries:['YOUR ALLOCATIONS','My allocated time','View or update your allocations.'],
     reports:['MANAGEMENT OVERVIEW','Allocated hours','A clear view of hours by job, technician and date.'],
-    jobs:['ADMIN WORKSPACE','Job management','Manage jobs, site details, technician hours and job status.']
+    jobs:['ADMIN WORKSPACE','Job management','Manage jobs, site details, technician hours and job status.'],
+    people:['ADMIN WORKSPACE','People','Manage team members and allocate hours on their behalf.'],
+    audit:['ADMIN WORKSPACE','Audit history','Review who changed people and time entries, including before-and-after details.']
   };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const dateISO = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
@@ -469,7 +510,7 @@
   const friendlyError = error => {
     const msg = error?.message || String(error || 'Unknown error');
     if (/infinite recursion/i.test(msg)) return 'A database access policy is blocking this request. Please review the profiles row-level security policy.';
-    if (/row-level security|permission denied|not allowed/i.test(msg)) return 'Supabase blocked this change because the current user is not allowed to insert or update jobs. Check the jobs table Row Level Security policies and confirm this account is recognized as an admin.';
+    if (/row-level security|permission denied|not allowed/i.test(msg)) return 'Supabase blocked this operation because the current account does not have the required permissions. Check the Row Level Security policy for the affected table and confirm this account is recognized as an admin.';
     return msg;
   };
 
@@ -573,13 +614,13 @@
   async function showJobDetails(id) {
     if(String(state.jobDetailId)===String(id)){state.jobDetailId=null;state.jobDetailRows=[];state.jobDetailLoading=false;renderJobDirectory();return;}
     state.jobDetailId=id;state.jobDetailRows=[];state.jobDetailLoading=true;renderJobDirectory();
-    const {data,error}=await sb.from('time_entries').select('id,user_id,job_id,work_date,hours,description').eq('job_id',id).order('work_date',{ascending:false}).limit(500);
+    const {data,error}=await sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').eq('job_id',id).order('work_date',{ascending:false}).limit(500);
     if(error){state.jobDetailLoading=false;showNotice('jobNotice',friendlyError(error),'error');renderJobDirectory();return;}
     state.jobDetailRows=data||[];await attachLabels(state.jobDetailRows);state.jobDetailLoading=false;renderJobDirectory();
   }
 
   async function loadEntries() {
-    let q=sb.from('time_entries').select('id,user_id,job_id,work_date,hours,description').order('work_date',{ascending:false}).limit(500);
+    let q=sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').order('work_date',{ascending:false}).limit(500);
     if(!state.isAdmin) q=q.eq('user_id',state.user.id);
     const {data,error}=await q;
     if(error) throw error;
@@ -590,22 +631,15 @@
 
   async function attachLabels(rows) {
     const jobIds=[...new Set(rows.map(r=>r.job_id).filter(Boolean))];
+    const personIds=[...new Set(rows.map(r=>r.person_id).filter(Boolean))];
     const userIds=[...new Set(rows.map(r=>r.user_id).filter(Boolean))];
     const jobMap=new Map(state.jobs.map(j=>[String(j.id),j]));
-    if(jobIds.length && !state.jobs.length) {
-      const {data}=await sb.from('jobs').select('id,job_code,job_name,active').in('id',jobIds);
-      (data||[]).forEach(j=>jobMap.set(String(j.id),j));
-    }
-    let profiles=[];
-    if(state.isAdmin && userIds.length) {
-      const {data,error}=await sb.from('profiles').select('id,full_name').in('id',userIds);
-      if(!error) profiles=data||[];
-    }
-    const profileMap=new Map(profiles.map(p=>[p.id,p.full_name]));
-    rows.forEach(r=>{
-      r._job=jobMap.get(String(r.job_id))||{};
-      r._tech=profileMap.get(r.user_id)||(r.user_id===state.user.id?(state.profile?.full_name||state.user.email):`User ${String(r.user_id||'').slice(0,8)}`);
-    });
+    if(jobIds.length && !state.jobs.length) { const {data}=await sb.from('jobs').select('id,job_code,job_name,active').in('id',jobIds); (data||[]).forEach(j=>jobMap.set(String(j.id),j)); }
+    const peopleMap=new Map();
+    if(personIds.length){const {data,error}=await sb.from('people').select('id,full_name').in('id',personIds);if(!error)(data||[]).forEach(p=>peopleMap.set(String(p.id),p.full_name));}
+    const profileMap=new Map();
+    if(state.isAdmin && userIds.length){const {data,error}=await sb.from('profiles').select('id,full_name').in('id',userIds);if(!error)(data||[]).forEach(p=>profileMap.set(String(p.id),p.full_name));}
+    rows.forEach(r=>{r._job=jobMap.get(String(r.job_id))||{};r._tech=peopleMap.get(String(r.person_id))||profileMap.get(String(r.user_id))||(r.user_id===state.user.id?(state.profile?.full_name||state.user.email):`User ${String(r.user_id||'').slice(0,8)}`);});
   }
 
   function renderEntryStats() {
@@ -711,7 +745,7 @@
   }
 
   function goPage(page) {
-    if(!pageMeta[page] || (['reports','jobs'].includes(page)&&!state.isAdmin)) page='log';
+    if(!pageMeta[page] || (['reports','jobs','people','audit'].includes(page)&&!state.isAdmin)) page='log';
     if(page!=='reports'){$('reportFilterFloat').classList.add('hidden');$('reportFilterToggle').dataset.minimized='true';}if(page!=='jobs'){$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.add('hidden');}
     window.scrollTo({top:0,left:0,behavior:'auto'});
     if(document.scrollingElement)document.scrollingElement.scrollTop=0;
@@ -724,6 +758,8 @@
     $('reportFilterToggle').classList.toggle('hidden',page!=='reports'||$('reportFilterToggle').dataset.minimized!=='true');
     if(page==='reports') { syncFloatingReportFilters(); markDatePreset('report',(!$('reportFrom').value&&!$('reportTo').value)?'all':'custom'); loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error')); }
     if(page==='jobs') { $('jobFilterToggle').classList.remove('hidden'); loadJobs().catch(e=>showNotice('jobNotice',friendlyError(e),'error')); }
+    if(page==='people') loadPeople().catch(e=>showNotice('peopleNotice',friendlyError(e),'error'));
+    if(page==='audit') loadAuditLog().catch(e=>showNotice('auditNotice',friendlyError(e),'error'));
   }
 
   function getPresetRange(preset) {
@@ -801,15 +837,15 @@
   async function loadReport() {
     hideNotice('reportNotice');
     syncFloatingReportFilters();
-    let q=sb.from('time_entries').select('id,user_id,job_id,work_date,hours,description').gte('work_date',$('reportFrom').value||'1900-01-01').lte('work_date',$('reportTo').value||today()).order('work_date',{ascending:false}).limit(5000);
+    let q=sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').gte('work_date',$('reportFrom').value||'1900-01-01').lte('work_date',$('reportTo').value||today()).order('work_date',{ascending:false}).limit(5000);
     const {data,error}=await q;if(error)throw error;
     const rows=data||[]; await attachLabels(rows);
     const techFilter=$('reportTech').value, jobFilter=$('reportJob').value;
-    const filtered=rows.filter(r=>(!techFilter||r.user_id===techFilter)&&(!jobFilter||String(r.job_id)===String(jobFilter)));
+    const filtered=rows.filter(r=>(!techFilter||String(r.person_id||r.user_id)===String(techFilter))&&(!jobFilter||String(r.job_id)===String(jobFilter)));
     state.reportRows=filtered;
     const total=filtered.reduce((s,r)=>s+Number(r.hours||0),0);
     $('reportHours').textContent=fmtHours(total);
-    $('reportSummaryNote').textContent=`${filtered.length} allocation${filtered.length===1?'':'s'} · ${new Set(filtered.map(r=>r.user_id)).size} technician${new Set(filtered.map(r=>r.user_id)).size===1?'':'s'} · ${new Set(filtered.map(r=>r.job_id)).size} job${new Set(filtered.map(r=>r.job_id)).size===1?'':'s'}`;
+    $('reportSummaryNote').textContent=`${filtered.length} allocation${filtered.length===1?'':'s'} · ${new Set(filtered.map(r=>r.person_id||r.user_id)).size} technician${new Set(filtered.map(r=>r.person_id||r.user_id)).size===1?'':'s'} · ${new Set(filtered.map(r=>r.job_id)).size} job${new Set(filtered.map(r=>r.job_id)).size===1?'':'s'}`;
     await populateTechFilter(rows); syncFloatingReportFilters();
     renderAllocationSummary(filtered); renderReportCalendar(filtered); renderCharts(filtered); renderReportTable(filtered);
   }
@@ -831,12 +867,16 @@
     $('reportCalendarDetail').innerHTML=`<div class="calendar-detail-title">${esc(fmtDate(key))} · ${esc(fmtHours(total))} hours allocated</div>`+(list.length?[...list].sort((a,b)=>String(a._tech).localeCompare(String(b._tech))).map(r=>{const j=r._job||{};return `<div class="report-calendar-row"><div><strong>${esc(r._tech||'Technician')}</strong><small>${esc(j.job_code||'No code')} · ${esc(j.job_name||'Job unavailable')}${r.description?` · ${esc(r.description)}`:''}</small></div><div class="report-calendar-total">${esc(fmtHours(r.hours))} h</div></div>`}).join(''):'<div class="small muted">No allocations on this date with the current filters.</div>');
   }
   async function populateTechFilter(rows) {
-    const old=$('reportTech').value, ids=[...new Set(rows.map(r=>r.user_id).filter(Boolean))];
-    let names=new Map();
-    if(ids.length){const {data,error}=await sb.from('profiles').select('id,full_name').in('id',ids);if(!error)(data||[]).forEach(p=>names.set(p.id,p.full_name));}
+    const old=$('reportTech').value, ids=[...new Set(rows.map(r=>r.person_id||r.user_id).filter(Boolean).map(String))];
+    const names=new Map();
+    const personIds=ids.filter(id=>rows.some(r=>String(r.person_id)===id));
+    if(personIds.length){const {data,error}=await sb.from('people').select('id,full_name').in('id',personIds);if(!error)(data||[]).forEach(p=>names.set(String(p.id),p.full_name));}
+    const userIds=[...new Set(rows.filter(r=>!r.person_id&&r.user_id).map(r=>String(r.user_id)))];
+    if(userIds.length){const {data,error}=await sb.from('profiles').select('id,full_name').in('id',userIds);if(!error)(data||[]).forEach(p=>names.set(String(p.id),p.full_name));}
     $('reportTech').innerHTML='<option value="">All technicians</option>'+ids.map(id=>`<option value="${esc(id)}">${esc(names.get(id)||`User ${id.slice(0,8)}`)}</option>`).join('');
     $('reportTech').value=ids.includes(old)?old:'';
   }
+
   function chartColors(){return ['#2878a8','#18b6a4','#8b6df2','#f4a340','#e45d6b','#36a2eb','#e879c8','#7dbd55','#e6c84f','#6d82a8'];}
   function makeChart(old,canvas,type,data,options) { if(old)old.destroy(); return new Chart($(canvas),{type,data,options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type==='doughnut',position:'bottom',labels:{color:getComputedStyle(document.body).getPropertyValue('--muted'),usePointStyle:true,boxWidth:8,padding:15}},tooltip:{callbacks:{label:c=>`${c.dataset.label?c.dataset.label+': ':''}${Number(c.raw||0).toLocaleString()} hours`}}},scales:type==='doughnut'?{}:{x:{ticks:{color:getComputedStyle(document.body).getPropertyValue('--muted')},grid:{color:'rgba(120,140,170,.12)'}},y:{beginAtZero:true,ticks:{color:getComputedStyle(document.body).getPropertyValue('--muted')},grid:{color:'rgba(120,140,170,.12)'}}},...options}}); }
   function renderCharts(rows) {
@@ -910,6 +950,35 @@
 
   let workspaceLoadPromise = null;
   let workspaceLoadingUserId = null;
+  async function loadPeople() {
+    const [{data:people,error},{data:profiles,error:profileError}]=await Promise.all([
+      sb.from('people').select('id,full_name,linked_user_id,active,created_at').order('full_name'),
+      sb.from('profiles').select('id,full_name').order('full_name')
+    ]);
+    if(error) throw error;
+    if(profileError) throw profileError;
+    state.people=people||[];
+    const profileOptions='<option value="">No linked account</option>'+(profiles||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.full_name||p.id)}</option>`).join('');
+    $('personLinkedUser').innerHTML=profileOptions;
+    $('personEntryPerson').innerHTML='<option value="">Choose a person...</option>'+state.people.map(p=>`<option value="${esc(p.id)}">${esc(p.full_name)}${p.active?'':' (Inactive)'}</option>`).join('');
+    $('personEntryJob').innerHTML='<option value="">Choose a job...</option>'+state.jobs.filter(j=>j.active!==false).map(j=>`<option value="${esc(j.id)}">${esc(jobLabel(j))}</option>`).join('');
+    renderPeople();
+  }
+  function renderPeople() {
+    const rows=state.people;
+    $('peopleList').innerHTML=rows.length?`<div class="table-wrap"><table><thead><tr><th>Person</th><th>Login account</th><th>Status</th><th>Actions</th></tr></thead><tbody>${rows.map(p=>`<tr><td><strong>${esc(p.full_name)}</strong></td><td>${p.linked_user_id?'Linked':'No account linked'}</td><td><span class="pill">${p.active?'Active':'Inactive'}</span></td><td><div class="report-actions"><button class="secondary-btn edit-person" data-id="${esc(p.id)}" type="button">Edit</button><button class="secondary-btn person-hours" data-id="${esc(p.id)}" type="button">Add hours</button><button class="secondary-btn toggle-person" data-id="${esc(p.id)}" data-active="${p.active?'true':'false'}" type="button">${p.active?'Deactivate':'Reactivate'}</button></div></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty"><strong>No people added yet</strong>Add a person to start allocating hours on their behalf.</div>';
+  }
+  function resetPersonForm(){ $('personForm').reset();$('personId').value='';$('personLinkedUser').value='';$('personForm').classList.add('hidden');$('savePersonBtn').textContent='Save person';state.editingPersonId=null; }
+  function editPerson(id){const p=state.people.find(x=>String(x.id)===String(id));if(!p)return;state.editingPersonId=id;$('personId').value=p.id;$('personName').value=p.full_name;$('personLinkedUser').value=p.linked_user_id||'';$('personForm').classList.remove('hidden');$('savePersonBtn').textContent='Save changes';$('personName').focus();}
+  async function savePerson(event){event.preventDefault();hideNotice('peopleNotice');const id=$('personId').value,payload={full_name:$('personName').value.trim(),linked_user_id:$('personLinkedUser').value||null};if(!payload.full_name){showNotice('peopleNotice','Enter a full name.','error');return;}try{const result=id?await sb.from('people').update(payload).eq('id',id):await sb.from('people').insert({...payload,active:true});if(result.error)throw result.error;resetPersonForm();await loadPeople();showNotice('peopleNotice',id?'Person updated.':'Person added.','success');}catch(e){showNotice('peopleNotice',friendlyError(e),'error');}}
+  async function togglePerson(id,active){const {error}=await sb.from('people').update({active:!active}).eq('id',id);if(error)throw error;await loadPeople();showNotice('peopleNotice',active?'Person deactivated.':'Person reactivated.','success');}
+  async function loadPersonEntries(personId){state.selectedPersonId=personId;$('personEntryPerson').value=personId;const {data,error}=await sb.from('time_entries').select('id,person_id,user_id,job_id,work_date,hours,description').eq('person_id',personId).order('work_date',{ascending:false}).limit(300);if(error)throw error;const entries=data||[];const jobMap=new Map(state.jobs.map(j=>[String(j.id),j]));$('personEntriesList').innerHTML=entries.length?`<h3 class="panel-title" style="margin-top:22px">Recent allocations · ${esc(state.people.find(p=>String(p.id)===String(personId))?.full_name||'')}</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Job</th><th>Hours</th><th>Notes</th><th>Actions</th></tr></thead><tbody>${entries.map(e=>`<tr><td>${esc(fmtDate(e.work_date))}</td><td>${esc(jobLabel(jobMap.get(String(e.job_id))||{}))}</td><td>${esc(fmtHours(e.hours))}</td><td>${esc(e.description||'')}</td><td><button type="button" class="secondary-btn edit-person-entry" data-id="${esc(e.id)}" data-person="${esc(personId)}">Edit</button> <button type="button" class="secondary-btn delete-person-entry" data-id="${esc(e.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted" style="margin-top:18px">No allocations recorded for this person yet.</p>';}
+  function resetPersonEntryForm(){ $('personEntryForm').reset();$('personEntryId').value='';$('personEntryDate').value=today();$('savePersonEntryBtn').textContent='Allocate hours';$('cancelPersonEntryBtn').classList.add('hidden');if(state.selectedPersonId)$('personEntryPerson').value=state.selectedPersonId; }
+  async function savePersonEntry(event){event.preventDefault();hideNotice('personEntryNotice');const id=$('personEntryId').value,payload={person_id:$('personEntryPerson').value,job_id:$('personEntryJob').value,work_date:$('personEntryDate').value,hours:Number($('personEntryHours').value),description:$('personEntryDescription').value.trim()||null};if(!payload.person_id||!payload.job_id||!payload.work_date||!Number.isFinite(payload.hours)||payload.hours<=0||payload.hours>24){showNotice('personEntryNotice','Choose a person, job, date and valid hours (0.25–24).','error');return;}try{const result=id?await sb.from('time_entries').update(payload).eq('id',id):await sb.from('time_entries').insert(payload);if(result.error)throw result.error;resetPersonEntryForm();await loadPersonEntries(payload.person_id);await loadEntries();showNotice('personEntryNotice',id?'Allocation updated.':'Hours allocated.','success');}catch(e){showNotice('personEntryNotice',friendlyError(e),'error');}}
+  async function editPersonEntry(id,personId){const {data,error}=await sb.from('time_entries').select('id,person_id,job_id,work_date,hours,description').eq('id',id).single();if(error)throw error;$('personEntryId').value=data.id;$('personEntryPerson').value=data.person_id;$('personEntryJob').value=data.job_id;$('personEntryDate').value=data.work_date;$('personEntryHours').value=data.hours;$('personEntryDescription').value=data.description||'';$('savePersonEntryBtn').textContent='Save changes';$('cancelPersonEntryBtn').classList.remove('hidden');state.selectedPersonId=personId;}
+  async function deletePersonEntry(id){if(!confirm('Delete this allocation? This cannot be undone.'))return;const {error}=await sb.from('time_entries').delete().eq('id',id);if(error)throw error;await loadPersonEntries(state.selectedPersonId);await loadEntries();showNotice('personEntryNotice','Allocation deleted.','success');}
+  async function loadAuditLog(){hideNotice('auditNotice');const {data,error}=await sb.from('audit_log').select('id,entity_type,entity_id,old_person_id,new_person_id,action,actor_user_id,old_data,new_data,changed_at').order('changed_at',{ascending:false}).limit(250);if(error)throw error;const rows=data||[];const actorIds=[...new Set(rows.map(r=>r.actor_user_id).filter(Boolean))];const personIds=[...new Set(rows.flatMap(r=>[r.old_person_id,r.new_person_id,(r.entity_type==='people'?r.entity_id:null)]).filter(Boolean))];const actors=new Map(),people=new Map();if(actorIds.length){const x=await sb.from('profiles').select('id,full_name').in('id',actorIds);(x.data||[]).forEach(v=>actors.set(v.id,v.full_name));}if(personIds.length){const x=await sb.from('people').select('id,full_name').in('id',personIds);(x.data||[]).forEach(v=>people.set(v.id,v.full_name));} $('auditList').innerHTML=rows.length?rows.map(r=>{const actor=actors.get(r.actor_user_id)|| (r.actor_user_id?'User '+String(r.actor_user_id).slice(0,8):'System / unknown');const person=people.get(r.new_person_id||r.old_person_id||(r.entity_type==='people'?r.entity_id:null))||r.entity_type;return `<details class="audit-row" style="padding:13px 0;border-bottom:1px solid var(--line)"><summary><strong>${esc(r.action)} · ${esc(r.entity_type)}</strong><span class="muted"> — ${esc(person)} · ${esc(actor)} · ${esc(new Date(r.changed_at).toLocaleString())}</span></summary><div class="grid two-col" style="margin-top:12px"><div><strong>Before</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">${esc(r.old_data?JSON.stringify(r.old_data,null,2):'—')}</pre></div><div><strong>After</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">${esc(r.new_data?JSON.stringify(r.new_data,null,2):'—')}</pre></div></div></details>`}).join(''):'<div class="empty"><strong>No audit records found</strong>Changes will appear here after the audit triggers record them.</div>';}
+
   async function openApp(user) {
     if (!user) return;
     // Supabase can emit SIGNED_IN while the login form and getSession() are also
@@ -1017,7 +1086,7 @@
     } finally { button.disabled=false; button.innerHTML=originalText; }
   });
   $('logoutBtn').addEventListener('click',signOut);
-  $('entryForm').addEventListener('submit',saveEntry);$('cancelEditBtn').addEventListener('click',resetEntryForm);
+  $('entryForm').addEventListener('submit',saveEntry);$('cancelEditBtn').addEventListener('click',resetEntryForm);$('personEntryDate').value=today();
   $('jobSearch').addEventListener('focus',()=>openJobPicker(true));
   $('jobSearch').addEventListener('click',()=>{if($('jobPickerList').classList.contains('hidden'))openJobPicker(false);});
   $('jobSearch').addEventListener('input',()=>openJobPicker(false));
@@ -1069,6 +1138,20 @@
     const editJob=e.target.closest('.edit-job');if(editJob)startJobEdit(editJob.dataset.id);
     const deleteJobButton=e.target.closest('.delete-job');if(deleteJobButton)deleteJob(deleteJobButton.dataset.id).catch(err=>showNotice('jobNotice',friendlyError(err),'error'));
     const details=e.target.closest('.job-details-btn');if(details)showJobDetails(details.dataset.id).catch(err=>showNotice('jobNotice',friendlyError(err),'error'));
+  });
+  $('newPersonBtn').addEventListener('click',()=>{resetPersonForm();$('personForm').classList.remove('hidden');$('personName').focus();});
+  $('cancelPersonBtn').addEventListener('click',resetPersonForm);
+  $('personForm').addEventListener('submit',savePerson);
+  $('personEntryForm').addEventListener('submit',savePersonEntry);
+  $('cancelPersonEntryBtn').addEventListener('click',resetPersonEntryForm);
+  $('refreshAuditBtn').addEventListener('click',()=>loadAuditLog().catch(e=>showNotice('auditNotice',friendlyError(e),'error')));
+  $('personEntryPerson').addEventListener('change',e=>{if(e.target.value)loadPersonEntries(e.target.value).catch(err=>showNotice('personEntryNotice',friendlyError(err),'error'));});
+  document.addEventListener('click',e=>{
+    const edit=e.target.closest('.edit-person');if(edit)editPerson(edit.dataset.id);
+    const hours=e.target.closest('.person-hours');if(hours){goPage('people');loadPeople().then(()=>loadPersonEntries(hours.dataset.id)).then(()=>{$('personEntryPerson').value=hours.dataset.id;$('personEntryJob').focus();}).catch(err=>showNotice('personEntryNotice',friendlyError(err),'error'));}
+    const toggle=e.target.closest('.toggle-person');if(toggle)togglePerson(toggle.dataset.id,toggle.dataset.active==='true').catch(err=>showNotice('peopleNotice',friendlyError(err),'error'));
+    const editEntry=e.target.closest('.edit-person-entry');if(editEntry)editPersonEntry(editEntry.dataset.id,editEntry.dataset.person).catch(err=>showNotice('personEntryNotice',friendlyError(err),'error'));
+    const deleteEntry=e.target.closest('.delete-person-entry');if(deleteEntry)deletePersonEntry(deleteEntry.dataset.id).catch(err=>showNotice('personEntryNotice',friendlyError(err),'error'));
   });
   // Follow the device/browser appearance setting automatically; no manual toggle.
   const systemTheme = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
