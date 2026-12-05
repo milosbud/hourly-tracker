@@ -419,6 +419,51 @@
     .appearance-control select{position:absolute;inset:0;width:100%;height:100%;min-width:0;margin:0;padding:0;opacity:0;cursor:pointer;appearance:none;-webkit-appearance:none}
     .appearance-control:focus-within{outline:2px solid color-mix(in srgb,var(--blue) 55%,transparent);outline-offset:2px}
     @media(max-width:760px){.appearance-control{width:35px;height:35px;flex-basis:35px;border-radius:10px}.appearance-icon svg{width:18px;height:18px}}
+
+    /* Refined account controls: one-tap theme toggle and compact account menu. */
+    .top-actions{gap:9px;align-items:center}
+    .appearance-toggle{position:relative;width:42px;height:42px;flex:0 0 42px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--muted);box-shadow:0 2px 7px rgba(20,35,55,.035);cursor:pointer;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease}
+    .appearance-toggle:hover{background:var(--blue-soft);border-color:color-mix(in srgb,var(--blue) 42%,var(--border));color:var(--blue);transform:translateY(-1px)}
+    .appearance-toggle .appearance-icon{width:21px;height:21px;color:currentColor}
+    .appearance-toggle .appearance-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .profile-menu{position:relative;flex:0 0 auto}
+    .profile-trigger{list-style:none;display:flex;align-items:center;gap:10px;min-height:46px;padding:5px 10px 5px 6px;border:1px solid var(--border);border-radius:14px;background:var(--surface);cursor:pointer;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease;max-width:260px}
+    .profile-trigger::-webkit-details-marker{display:none}
+    .profile-trigger:hover,.profile-menu[open] .profile-trigger{border-color:color-mix(in srgb,var(--blue) 42%,var(--border));background:var(--surface-2);box-shadow:0 3px 12px rgba(20,35,55,.05)}
+    .profile-trigger .avatar{width:34px;height:34px;flex:0 0 34px;border-radius:11px;font-size:12px}
+    .profile-trigger-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:145px;line-height:1.3}
+    .profile-trigger .user-name{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:var(--text)}
+    .profile-trigger .user-role{font-size:10px;color:var(--muted);margin-top:2px}
+    .profile-chevron{width:15px;height:15px;flex:0 0 15px;fill:none;stroke:var(--muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .16s ease}
+    .profile-menu[open] .profile-chevron{transform:rotate(180deg)}
+    .profile-dropdown{position:absolute;z-index:100;right:0;top:calc(100% + 9px);width:254px;padding:13px;border:1px solid var(--border);border-radius:15px;background:var(--surface);box-shadow:0 16px 42px rgba(13,27,45,.17);animation:profileDropIn .14s ease-out}
+    @keyframes profileDropIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+    .profile-dropdown-heading{font-size:9px;font-weight:850;letter-spacing:1.25px;color:var(--muted);margin:1px 3px 6px}
+    .profile-account-name{font-size:14px;font-weight:800;color:var(--text);overflow-wrap:anywhere}
+    .profile-account-email{font-size:11px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+    .profile-role-pill{display:inline-flex;margin-top:8px;padding:4px 8px;border-radius:99px;background:var(--blue-soft);color:var(--blue);font-size:10px;font-weight:800}
+    .profile-menu-divider{height:1px;background:var(--border);margin:11px 0}
+    .profile-theme-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 3px 8px;font-size:11px;font-weight:750;color:var(--text)}
+    .profile-theme-row>span:first-child{display:inline-flex;align-items:center;gap:8px}
+    .profile-theme-row svg,.profile-menu-item svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 16px}
+    .profile-theme-row>span:first-child svg{color:var(--muted)}
+    .profile-theme-status{font-size:10px;font-weight:750;color:var(--muted)}
+    .profile-menu-item{width:100%;display:flex;align-items:center;gap:9px;padding:9px 8px;border:0;border-radius:9px;background:transparent;color:var(--text);font-size:12px;font-weight:700;text-align:left;cursor:pointer}
+    .profile-menu-item:hover{background:var(--surface-2);color:var(--blue)}
+    .profile-menu-item:disabled{opacity:.45;cursor:default;background:transparent;color:var(--muted)}
+    .profile-menu-item.is-current{color:var(--teal)}
+    .profile-signout{color:var(--red)}
+    .profile-signout:hover{background:color-mix(in srgb,var(--red) 9%,var(--surface));color:var(--red)}
+    @media(max-width:760px){
+      .top-actions{gap:7px}
+      .appearance-toggle{width:38px;height:38px;flex-basis:38px;border-radius:12px}
+      .profile-trigger{min-height:38px;padding:4px 7px 4px 4px;gap:6px;border-radius:12px}
+      .profile-trigger .avatar{width:29px;height:29px;flex-basis:29px;border-radius:9px}
+      .profile-trigger-copy{display:none}
+      .profile-chevron{width:13px;height:13px;flex-basis:13px}
+      .profile-dropdown{right:0;width:min(254px,calc(100vw - 24px))}
+    }
+    @media(max-width:390px){.appearance-toggle{width:35px;height:35px;flex-basis:35px}.profile-trigger{min-height:35px}}
   </style>
 </head>
 <body>
@@ -461,13 +506,27 @@
       <header class="topbar">
         <div><div class="welcome-greeting hidden" id="welcomeGreeting"></div><div class="eyebrow" id="pageEyebrow">FIELD WORKSPACE</div><h1 id="pageTitle">Allocate hours</h1><p class="subtitle" id="pageSubtitle">Choose the job, date and hours. That’s it.</p></div>
         <div class="top-actions">
-          <label class="appearance-control" for="themePreference" title="Change appearance" aria-label="Change appearance">
-            <span class="appearance-icon" id="themeIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></span>
-            <span class="appearance-tooltip" id="themePreferenceLabel">System appearance</span>
-            <select id="themePreference" aria-label="Color theme" title="Choose system, light or dark appearance"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
-          </label>
-          <div class="user-chip"><div class="avatar" id="userAvatar">F</div><div><div class="user-name" id="userName">Team member</div><div class="user-role" id="userRole">Technician</div></div></div>
-          <button class="secondary-btn logout-btn" id="logoutBtn">Sign out</button>
+          <button class="appearance-toggle" id="themeToggleBtn" type="button" aria-label="Switch to dark mode" title="System appearance · currently light. Click to switch to dark mode">
+            <span class="appearance-icon" id="themeIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span>
+          </button>
+          <details class="profile-menu" id="profileMenu">
+            <summary class="profile-trigger" aria-label="Open account menu">
+              <span class="avatar" id="userAvatar">F</span>
+              <span class="profile-trigger-copy"><span class="user-name" id="userName">Team member</span><span class="user-role" id="userRole">Technician</span></span>
+              <svg class="profile-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </summary>
+            <div class="profile-dropdown">
+              <div class="profile-dropdown-heading">ACCOUNT</div>
+              <div class="profile-account-name" id="profileAccountName">Team member</div>
+              <div class="profile-account-email" id="profileAccountEmail"></div>
+              <div class="profile-role-pill" id="profileRolePill">Technician</div>
+              <div class="profile-menu-divider"></div>
+              <div class="profile-theme-row"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>Appearance</span><span class="profile-theme-status" id="themeModeStatus">System</span></div>
+              <button class="profile-menu-item" id="useSystemThemeBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>Use device appearance</button>
+              <div class="profile-menu-divider"></div>
+              <button class="profile-menu-item profile-signout" id="logoutBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Sign out</button>
+            </div>
+          </details>
         </div>
       </header>
 
@@ -690,9 +749,14 @@
     const {data,error}=await sb.from('profiles').select('id,is_admin,full_name').eq('id',state.user.id).single();
     if(error) throw error;
     state.profile=data; state.isAdmin=!!data.is_admin;
-    $('userName').textContent=data.full_name || state.user.email || 'Team member';
-    $('userAvatar').textContent=initials(data.full_name || state.user.email);
-    $('userRole').textContent=state.isAdmin?'Administrator':'Technician';
+    const accountName=data.full_name || state.user.email || 'Team member';
+    const accountRole=state.isAdmin?'Administrator':'Technician';
+    $('userName').textContent=accountName;
+    $('userAvatar').textContent=initials(accountName);
+    $('userRole').textContent=accountRole;
+    $('profileAccountName').textContent=accountName;
+    $('profileAccountEmail').textContent=state.user.email || '';
+    $('profileRolePill').textContent=accountRole;
     const displayName=(data.full_name||state.user.email||'Team member').trim();
     const firstName=displayName.split(/\s+/)[0];
     $('welcomeGreeting').textContent=`WELCOME BACK, ${firstName.toUpperCase()}!`;
@@ -1422,34 +1486,60 @@
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     const themeColor = document.querySelector('meta[name="theme-color"]');
     if (themeColor) themeColor.setAttribute('content', dark ? '#0d1522' : '#f3f6fa');
-    const selector = $('themePreference');
-    if (selector && selector.value !== themePreference) selector.value = themePreference;
     const themeIcon = $('themeIcon');
-    const themeLabel = $('themePreferenceLabel');
-    const themeNames = { system: 'System appearance', light: 'Light appearance', dark: 'Dark appearance' };
+    const themeButton = $('themeToggleBtn');
+    const themeModeStatus = $('themeModeStatus');
+    const effectiveName = dark ? 'dark' : 'light';
+    const nextName = dark ? 'light' : 'dark';
     const themeIcons = {
-      system: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>',
-      light: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',
-      dark: '<svg viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z"/></svg>'
+      light: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>',
+      dark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.7 8.7 0 1 0 20.5 14.2Z"/></svg>'
     };
-    if (themeIcon) themeIcon.innerHTML = themeIcons[themePreference];
-    if (themeLabel) themeLabel.textContent = themeNames[themePreference];
-    const appearanceControl = document.querySelector('.appearance-control');
-    if (appearanceControl) appearanceControl.title = 'Appearance: ' + (themePreference.charAt(0).toUpperCase() + themePreference.slice(1));
+    if (themeIcon) themeIcon.innerHTML = themeIcons[effectiveName];
+    const themeDescription = themePreference === 'system'
+      ? `System appearance · currently ${effectiveName}. Click to switch to ${nextName} mode`
+      : `${themePreference.charAt(0).toUpperCase()+themePreference.slice(1)} mode · click to switch to ${nextName} mode`;
+    if (themeButton) {
+      themeButton.title = themeDescription;
+      themeButton.setAttribute('aria-label', `Currently ${effectiveName} mode${themePreference === 'system' ? ', following device setting' : ''}. Switch to ${nextName} mode`);
+      themeButton.setAttribute('aria-pressed', dark ? 'true' : 'false');
+    }
+    if (themeModeStatus) themeModeStatus.textContent = themePreference === 'system' ? `System · ${effectiveName}` : themePreference.charAt(0).toUpperCase()+themePreference.slice(1);
+    const systemButton = $('useSystemThemeBtn');
+    if (systemButton) {
+      systemButton.disabled = themePreference === 'system';
+      systemButton.classList.toggle('is-current', themePreference === 'system');
+    }
     if (state.user && document.querySelector('#page-reports.active')) {
       // Rebuild visible charts so their labels and grid lines match the selected theme.
       loadReport().catch(err => console.warn('Unable to refresh report theme:', err));
     }
   }
-  const themeSelector = $('themePreference');
-  if (themeSelector) {
-    themeSelector.value = themePreference;
-    themeSelector.addEventListener('change', () => {
-      themePreference = ['system','light','dark'].includes(themeSelector.value) ? themeSelector.value : 'system';
-      try { localStorage.setItem(themePreferenceKey, themePreference); } catch (_) {}
-      applyTheme();
-    });
+  function saveThemePreference(value) {
+    themePreference = ['system','light','dark'].includes(value) ? value : 'system';
+    try { localStorage.setItem(themePreferenceKey, themePreference); } catch (_) {}
+    applyTheme();
   }
+  const themeToggleButton = $('themeToggleBtn');
+  if (themeToggleButton) themeToggleButton.addEventListener('click', () => {
+    const currentlyDark = document.documentElement.dataset.theme === 'dark';
+    saveThemePreference(currentlyDark ? 'light' : 'dark');
+  });
+  const systemThemeButton = $('useSystemThemeBtn');
+  if (systemThemeButton) systemThemeButton.addEventListener('click', () => {
+    saveThemePreference('system');
+    $('profileMenu')?.removeAttribute('open');
+  });
+  const profileMenu = $('profileMenu');
+  document.addEventListener('click', event => {
+    if (profileMenu?.open && !profileMenu.contains(event.target)) profileMenu.removeAttribute('open');
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && profileMenu?.open) {
+      profileMenu.removeAttribute('open');
+      profileMenu.querySelector('summary')?.focus();
+    }
+  });
   applyTheme();
   if (systemTheme && systemTheme.addEventListener) systemTheme.addEventListener('change', () => { if (themePreference === 'system') applyTheme(); });
   else if (systemTheme && systemTheme.addListener) systemTheme.addListener(() => { if (themePreference === 'system') applyTheme(); });
