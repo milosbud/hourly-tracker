@@ -497,6 +497,32 @@
       .profile-dropdown{right:0;width:min(254px,calc(100vw - 24px))}
     }
     @media(max-width:390px){.appearance-toggle{width:35px;height:35px;flex-basis:35px}.profile-trigger{min-height:35px}}
+  
+    /* Advanced reporting */
+    .management-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:4px 0 18px}
+    .management-metric{padding:15px 16px;border:1px solid var(--border);border-radius:13px;background:var(--surface-soft, var(--surface))}
+    .management-metric-label{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted)}
+    .management-metric-value{font-size:25px;font-weight:850;letter-spacing:-.7px;margin:7px 0 2px;color:var(--text)}
+    .management-metric-note{font-size:12px;color:var(--muted)}
+    .management-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+    .management-summary-card{border:1px solid var(--border);border-radius:13px;padding:15px 16px;min-width:0}
+    .management-summary-card h3{font-size:13px;margin:0 0 9px}
+    .management-summary-card p,.management-summary-card li{font-size:13px;line-height:1.55;color:var(--muted)}
+    .management-summary-card ul{padding-left:18px;margin:0}
+    .management-summary-card p{margin:0}
+    .comparison-positive{color:var(--success,#15966b)}.comparison-negative{color:var(--danger,#d65a5a)}
+    .trend-empty{padding:26px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px}
+    @media(max-width:760px){.management-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.management-summary-grid{grid-template-columns:1fr}}
+    @media print{
+      body.print-management *{visibility:hidden!important}
+      body.print-management #page-reports,body.print-management #page-reports *{visibility:visible!important}
+      body.print-management #page-reports{position:absolute;left:0;top:0;width:100%;padding:0;margin:0}
+      body.print-management #page-reports>*:not(#report-view-summary){display:none!important}
+      body.print-management #report-view-summary{display:block!important;position:static;border:0;box-shadow:none;padding:0}
+      body.print-management #report-view-summary .panel-head .report-actions{display:none!important}
+      body.print-management .management-summary-card,body.print-management .management-metric{break-inside:avoid}
+    }
+
   </style>
 </head>
 <body>
@@ -653,6 +679,8 @@
             <button type="button" class="report-view-btn" data-report-view="job" aria-pressed="false">Hours by job</button>
             <button type="button" class="report-view-btn" data-report-view="person" aria-pressed="false">Hours by person</button>
             <button type="button" class="report-view-btn" data-report-view="mix" aria-pressed="false">Job mix</button>
+            <button type="button" class="report-view-btn" data-report-view="trends" aria-pressed="false">Weekly trends</button>
+            <button type="button" class="report-view-btn" data-report-view="summary" aria-pressed="false">Management summary</button>
             <button type="button" class="report-view-btn" data-report-view="details" aria-pressed="false">Detailed allocations</button>
             <button type="button" class="report-view-btn report-view-all" data-report-view="all" aria-pressed="false">Show all</button>
           </div>
@@ -671,6 +699,8 @@
         <section id="report-view-job" class="panel report-view-panel hidden"><div class="panel-head"><div><h2 class="panel-title">Hours by job</h2><p class="panel-description">Jobs ranked by total allocated hours for the selected filters.</p></div></div><div class="chart-box"><canvas id="jobChart"></canvas></div></section>
         <section id="report-view-person" class="panel report-view-panel hidden"><div class="panel-head"><div><h2 class="panel-title">Hours by person</h2><p class="panel-description">People ranked by total allocated hours, including people without login accounts.</p></div></div><div class="chart-box"><canvas id="techChart"></canvas></div></section>
         <section id="report-view-mix" class="panel report-view-panel hidden"><div class="panel-head"><div><h2 class="panel-title">Job mix</h2><p class="panel-description">How the selected hours are distributed across jobs.</p></div></div><div class="chart-box short"><canvas id="mixChart"></canvas></div></section>
+        <section id="report-view-trends" class="panel report-view-panel hidden"><div class="panel-head"><div><h2 class="panel-title">Weekly hours trend</h2><p class="panel-description">Recorded hours grouped by week, based on the selected date, person and job filters.</p></div></div><div class="chart-box"><canvas id="trendChart"></canvas></div><div class="small muted" id="trendSummary" style="margin-top:10px"></div></section>
+        <section id="report-view-summary" class="panel report-view-panel hidden management-report"><div class="panel-head"><div><h2 class="panel-title">Management summary</h2><p class="panel-description" id="managementPeriodLabel">A concise summary of recorded hours for the selected period.</p></div><div class="report-actions"><button class="secondary-btn" type="button" id="printManagementSummary">Print summary</button></div></div><div id="managementSummaryContent"></div></section>
         <section id="report-view-details" class="panel report-view-panel hidden"><div class="panel-head"><div><h2 class="panel-title">Detailed allocations</h2><p class="panel-description">Every matching allocation, with person, job, date and notes.</p></div></div><div id="reportTable"></div></section>
       </section>
 
@@ -782,7 +812,7 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id);
   let passwordRecoveryMode = false;
-  const state = { user:null, profile:null, isAdmin:false, jobs:[], entries:[], reportRows:[], techChart:null, jobChart:null, weekChart:null, mixChart:null, calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected:null, reportCalendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), reportCalendarSelected:null, jobEditingId:null, jobDetailId:null, jobDetailRows:[], jobDetailLoading:false, jobStats:{}, jobTechnicians:[], people:[], selectedPersonId:null, editingPersonId:null, personEntries:[], auditRows:[], auditActors:new Map(), auditPeople:new Map(), dashboardRows:[], dashboardJobChart:null, dashboardPersonChart:null };
+  const state = { user:null, profile:null, isAdmin:false, jobs:[], entries:[], reportRows:[], previousReportRows:[], techChart:null, jobChart:null, weekChart:null, mixChart:null, trendChart:null, calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected:null, reportCalendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), reportCalendarSelected:null, jobEditingId:null, jobDetailId:null, jobDetailRows:[], jobDetailLoading:false, jobStats:{}, jobTechnicians:[], people:[], selectedPersonId:null, editingPersonId:null, personEntries:[], auditRows:[], auditActors:new Map(), auditPeople:new Map(), dashboardRows:[], dashboardJobChart:null, dashboardPersonChart:null };
   const pageMeta = {
     dashboard:['MANAGEMENT OVERVIEW','Business overview','A clear snapshot of recorded hours, team activity and active jobs.'],
     log:['FIELD WORKSPACE','Allocate hours','Choose the job, date and hours. That’s it.'],
@@ -1151,17 +1181,31 @@
   async function loadReport() {
     hideNotice('reportNotice');
     syncFloatingReportFilters();
-    let q=sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').gte('work_date',$('reportFrom').value||'1900-01-01').lte('work_date',$('reportTo').value||today()).order('work_date',{ascending:false}).limit(5000);
+    const from=$('reportFrom').value||'1900-01-01', to=$('reportTo').value||today();
+    let q=sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').gte('work_date',from).lte('work_date',to).order('work_date',{ascending:false}).limit(5000);
     const {data,error}=await q;if(error)throw error;
     const rows=data||[]; await attachLabels(rows);
     const techFilter=$('reportTech').value, jobFilter=$('reportJob').value;
     const filtered=rows.filter(r=>(!techFilter||String(r.person_id||r.user_id)===String(techFilter))&&(!jobFilter||String(r.job_id)===String(jobFilter)));
     state.reportRows=filtered;
-    const total=filtered.reduce((s,r)=>s+Number(r.hours||0),0);
+    state.previousReportRows=[];
+    // Compare against the immediately preceding period of equal length when both dates are explicitly selected.
+    if($('reportFrom').value && $('reportTo').value && from<=to){
+      const startDate=new Date(from+'T00:00:00Z'), endDate=new Date(to+'T00:00:00Z');
+      const dayCount=Math.round((endDate-startDate)/86400000)+1;
+      const previousTo=new Date(startDate.getTime()-86400000), previousFrom=new Date(previousTo.getTime()-(dayCount-1)*86400000);
+      const iso=d=>d.toISOString().slice(0,10);
+      const {data:previousData,error:previousError}=await sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').gte('work_date',iso(previousFrom)).lte('work_date',iso(previousTo)).order('work_date',{ascending:false}).limit(5000);
+      if(previousError)throw previousError;
+      const previousRows=previousData||[];await attachLabels(previousRows);
+      state.previousReportRows=previousRows.filter(r=>(!techFilter||String(r.person_id||r.user_id)===String(techFilter))&&(!jobFilter||String(r.job_id)===String(jobFilter)));
+    }
+    const total=filtered.reduce((sum,r)=>sum+Number(r.hours||0),0);
     $('reportHours').textContent=fmtHours(total);
-    $('reportSummaryNote').textContent=`${filtered.length} allocation${filtered.length===1?'':'s'} · ${new Set(filtered.map(r=>r.person_id||r.user_id)).size} technician${new Set(filtered.map(r=>r.person_id||r.user_id)).size===1?'':'s'} · ${new Set(filtered.map(r=>r.job_id)).size} job${new Set(filtered.map(r=>r.job_id)).size===1?'':'s'}`;
+    const techCount=new Set(filtered.map(r=>r.person_id||r.user_id)).size;
+    $('reportSummaryNote').textContent=`${filtered.length} allocation${filtered.length===1?'':'s'} · ${techCount} technician${techCount===1?'':'s'} · ${new Set(filtered.map(r=>r.job_id)).size} job${new Set(filtered.map(r=>r.job_id)).size===1?'':'s'}`;
     await populateTechFilter(rows); syncFloatingReportFilters();
-    renderAllocationSummary(filtered); renderReportCalendar(filtered); renderCharts(filtered); renderReportTable(filtered);
+    renderAllocationSummary(filtered); renderReportCalendar(filtered); renderCharts(filtered); renderReportTable(filtered); renderWeeklyTrend(filtered); renderManagementSummary(filtered,state.previousReportRows);
   }
   function renderAllocationSummary(rows) {
     const byJob=new Map();
@@ -1208,6 +1252,52 @@
   function renderReportTable(rows) {
     const sorted=[...rows].sort((a,b)=>String(b.work_date).localeCompare(String(a.work_date)));
     $('reportTable').innerHTML=sorted.length?`<div class="report-entry-cards">${sorted.map(e=>{const j=e._job||{};return `<article class="report-entry-card"><div class="entry-card-top"><div style="min-width:0"><div class="entry-card-job">${esc(j.job_code||'No job code')} · ${esc(j.job_name||'Job details unavailable')}</div><div class="entry-card-meta">${esc(fmtDate(e.work_date))} · ${esc(e._tech||'Unknown technician')}</div></div><div class="entry-card-hours">${esc(fmtHours(e.hours))} h</div></div>${e.description?`<div class="entry-card-description">${esc(e.description)}</div>`:''}</article>`}).join('')}</div><p class="small muted">${sorted.length} entries shown · report query is limited to 5,000 most recent matching rows.</p>`:'<div class="empty"><strong>No hours found</strong>Try a wider date range or remove a filter.</div>';
+  }
+
+  function weekStartDate(value){const d=new Date(value+'T00:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);d.setHours(0,0,0,0);return d;}
+  function renderWeeklyTrend(rows){
+    const buckets=new Map();
+    rows.forEach(r=>{if(!r.work_date)return;const monday=weekStartDate(r.work_date),key=dateISO(monday);buckets.set(key,(buckets.get(key)||0)+Number(r.hours||0));});
+    const ordered=[...buckets.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+    if(!ordered.length){if(state.trendChart){state.trendChart.destroy();state.trendChart=null;}$('trendSummary').textContent='No recorded hours in this period.';return;}
+    state.trendChart=makeChart(state.trendChart,'trendChart','line',{labels:ordered.map(([date])=>new Date(date+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})),datasets:[{label:'Hours',data:ordered.map(([,hours])=>Number(hours.toFixed(2))),borderColor:chartColors()[1],backgroundColor:'rgba(24,182,164,.12)',fill:true,tension:.28,pointRadius:3,pointHoverRadius:5}]},{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}});
+    const total=ordered.reduce((sum,item)=>sum+item[1],0), average=total/ordered.length, peak=[...ordered].sort((a,b)=>b[1]-a[1])[0];
+    $('trendSummary').textContent=`${ordered.length} week${ordered.length===1?'':'s'} · ${fmtHours(average)} average hours per week · busiest week: ${new Date(peak[0]+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})} (${fmtHours(peak[1])} h)`;
+  }
+  function renderManagementSummary(rows,previousRows){
+    const total=rows.reduce((sum,r)=>sum+Number(r.hours||0),0),people=new Set(rows.map(r=>r.person_id||r.user_id).filter(Boolean)).size,jobs=new Set(rows.map(r=>r.job_id).filter(Boolean)).size;
+    const dayCount=new Set(rows.map(r=>r.work_date).filter(Boolean)).size,averageDay=dayCount?total/dayCount:0;
+    const previousTotal=previousRows.reduce((sum,r)=>sum+Number(r.hours||0),0),hasComparison=previousRows.length>0||($('reportFrom').value&&$('reportTo').value);
+    const delta=total-previousTotal,percent=previousTotal?delta/previousTotal*100:null;
+    const jobTotals=new Map(),personTotals=new Map();
+    rows.forEach(r=>{const j=r._job||{},jobName=[j.job_code||'No code',j.job_name||'Unnamed job'].join(' · '),person=r._tech||'Unknown person';jobTotals.set(jobName,(jobTotals.get(jobName)||0)+Number(r.hours||0));personTotals.set(person,(personTotals.get(person)||0)+Number(r.hours||0));});
+    const topJobs=[...jobTotals.entries()].sort((a,b)=>b[1]-a[1]),topPeople=[...personTotals.entries()].sort((a,b)=>b[1]-a[1]);
+    const from=$('reportFrom').value,to=$('reportTo').value;
+    $('managementPeriodLabel').textContent=from&&to?`${fmtDate(from)} – ${fmtDate(to)} · compared with the preceding ${Math.round((new Date(to+'T00:00:00Z')-new Date(from+'T00:00:00Z'))/86400000)+1} days`:'All recorded dates · choose a specific start and end date to enable period comparison';
+    const comparison=hasComparison?`${percent===null?(delta===0?'No change':`${delta>0?'+':''}${fmtHours(delta)} h`):`${percent>0?'+':''}${percent.toFixed(1)}%`} vs previous period`:'Set both report dates to compare with the previous period';
+    const changeClass=delta>0?'comparison-positive':delta<0?'comparison-negative':'';
+    const largestJob=topJobs[0],largestPerson=topPeople[0];
+    const insights=[];
+    if(rows.length){
+      if(largestJob)insights.push(`${largestJob[0]} accounts for ${total?Math.round(largestJob[1]/total*100):0}% of recorded hours.`);
+      if(largestPerson)insights.push(`${largestPerson[0]} has the highest recorded total at ${fmtHours(largestPerson[1])} hours.`);
+      if(dayCount)insights.push(`Hours were recorded across ${dayCount} distinct workdays, averaging ${fmtHours(averageDay)} hours per active day.`);
+      if(hasComparison)insights.push(previousTotal?`Recorded hours ${delta>0?'increased':delta<0?'decreased':'were unchanged'} by ${fmtHours(Math.abs(delta))} hours compared with the preceding period.`:'No hours were recorded in the preceding comparison period.');
+    }
+    $('managementSummaryContent').innerHTML=`
+      <div class="management-metrics">
+        <div class="management-metric"><div class="management-metric-label">Total hours</div><div class="management-metric-value">${esc(fmtHours(total))}</div><div class="management-metric-note">${rows.length} allocations recorded</div></div>
+        <div class="management-metric"><div class="management-metric-label">People active</div><div class="management-metric-value">${people}</div><div class="management-metric-note">With hours in this period</div></div>
+        <div class="management-metric"><div class="management-metric-label">Jobs worked</div><div class="management-metric-value">${jobs}</div><div class="management-metric-note">With hours in this period</div></div>
+        <div class="management-metric"><div class="management-metric-label">Avg. hours / workday</div><div class="management-metric-value">${esc(fmtHours(averageDay))}</div><div class="management-metric-note">Across ${dayCount} active workdays</div></div>
+      </div>
+      <div class="management-summary-grid">
+        <div class="management-summary-card"><h3>Period comparison</h3><p>${hasComparison?`Current period: <strong>${esc(fmtHours(total))} h</strong><br>Previous period: <strong>${esc(fmtHours(previousTotal))} h</strong><br><span class="${changeClass}"><strong>${esc(comparison)}</strong></span>`:'Choose both a start and end date in Filters to compare this period with the immediately preceding period of equal length.'}</p></div>
+        <div class="management-summary-card"><h3>Key observations</h3>${insights.length?`<ul>${insights.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p>No allocations match the selected filters yet.</p>'}</div>
+        <div class="management-summary-card"><h3>Top jobs by hours</h3>${topJobs.length?`<ul>${topJobs.slice(0,5).map(([name,h])=>`<li>${esc(name)} — <strong>${esc(fmtHours(h))} h</strong>${total?` (${Math.round(h/total*100)}%)`:''}</li>`).join('')}</ul>`:'<p>No job activity to report.</p>'}</div>
+        <div class="management-summary-card"><h3>People by hours</h3>${topPeople.length?`<ul>${topPeople.slice(0,5).map(([name,h])=>`<li>${esc(name)} — <strong>${esc(fmtHours(h))} h</strong></li>`).join('')}</ul>`:'<p>No people activity to report.</p>'}</div>
+      </div>
+      <p class="small muted" style="margin:14px 0 0">Reporting uses the existing allocation records and is limited to the 5,000 most recent matching entries per period.</p>`;
   }
 
   function exportCsv() {
@@ -1522,7 +1612,7 @@
   $('reportCalendarGrid').addEventListener('click',e=>{const day=e.target.closest('[data-report-calendar-date]');if(!day)return;state.reportCalendarSelected=day.dataset.reportCalendarDate;renderReportCalendar(state.reportRows);});
   $('entrySearch').addEventListener('input',renderEntriesTable);$('entriesFrom').addEventListener('change',()=>{setCustomPresetOnDateChange('entries');renderEntriesTable();});$('entriesTo').addEventListener('change',()=>{setCustomPresetOnDateChange('entries');renderEntriesTable();});
   document.querySelectorAll('[data-date-preset]').forEach(btn=>btn.addEventListener('click',()=>{const [scope,preset]=btn.dataset.datePreset.split(':');applyDatePreset(scope,preset);}));
-  $('exportCsvBtn').addEventListener('click',exportCsv);$('jobForm').addEventListener('submit',addJob);$('cancelJobEditBtn').addEventListener('click',resetJobForm);$('jobFormClose').addEventListener('click',closeJobForm);$('jobFormCancel').addEventListener('click',resetJobForm);$('jobFormModal').addEventListener('click',e=>{if(e.target===$('jobFormModal'))closeJobForm();});$('addJobOpen').addEventListener('click',()=>{resetJobForm();$('jobFormModal').classList.remove('hidden');$('jobFormModal').scrollTop=0;const dialog=$('jobFormModal').querySelector('.job-form-dialog');if(dialog)dialog.scrollTop=0;setTimeout(()=>{ $('jobCode').focus({preventScroll:true});keepJobFieldVisible($('jobCode'));},80);});
+  $('exportCsvBtn').addEventListener('click',exportCsv);$('printManagementSummary').addEventListener('click',()=>{document.body.classList.add('print-management');window.print();setTimeout(()=>document.body.classList.remove('print-management'),500);});$('jobForm').addEventListener('submit',addJob);$('cancelJobEditBtn').addEventListener('click',resetJobForm);$('jobFormClose').addEventListener('click',closeJobForm);$('jobFormCancel').addEventListener('click',resetJobForm);$('jobFormModal').addEventListener('click',e=>{if(e.target===$('jobFormModal'))closeJobForm();});$('addJobOpen').addEventListener('click',()=>{resetJobForm();$('jobFormModal').classList.remove('hidden');$('jobFormModal').scrollTop=0;const dialog=$('jobFormModal').querySelector('.job-form-dialog');if(dialog)dialog.scrollTop=0;setTimeout(()=>{ $('jobCode').focus({preventScroll:true});keepJobFieldVisible($('jobCode'));},80);});
   function keepJobFieldVisible(field){
     if(!field||$('jobFormModal').classList.contains('hidden'))return;
     const modal=$('jobFormModal'),dialog=modal.querySelector('.job-form-dialog');
@@ -1553,13 +1643,13 @@
   ['dashboardFrom','dashboardTo'].forEach(id=>$(id).addEventListener('change',()=>{if($('dashboardPreset').value==='custom')loadDashboard().catch(e=>showNotice('dashboardNotice',friendlyError(e),'error'));}));
   $('dashboardRefresh').addEventListener('click',()=>loadDashboard().catch(e=>showNotice('dashboardNotice',friendlyError(e),'error')));
   document.addEventListener('click',e=>{const action=e.target.closest('[data-dashboard-action="add-person"]');if(!action)return;resetPersonForm();$('personForm').classList.remove('hidden');$('personName').focus();});
-  const reportViewLabels={overview:'Overview · total hours, job breakdown and allocation calendar',job:'Hours by job · jobs ranked by allocated hours',person:'Hours by person · all people, including unlinked accounts',mix:'Job mix · share of hours by job',details:'Detailed allocations · individual matching time entries',all:'All reports · every report displayed together'};
+  const reportViewLabels={overview:'Overview · total hours, job breakdown and allocation calendar',job:'Hours by job · jobs ranked by allocated hours',person:'Hours by person · all people, including unlinked accounts',mix:'Job mix · share of hours by job',trends:'Weekly trends · hours recorded over time',summary:'Management summary · key metrics, comparisons and observations',details:'Detailed allocations · individual matching time entries',all:'All reports · every report displayed together'};
   function setReportView(view){
-    const valid=['overview','job','person','mix','details','all'];if(!valid.includes(view))view='overview';
+    const valid=['overview','job','person','mix','trends','summary','details','all'];if(!valid.includes(view))view='overview';
     valid.forEach(key=>{const panel=$(`report-view-${key}`);if(panel)panel.classList.toggle('hidden',view!=='all'&&view!==key);});
     document.querySelectorAll('[data-report-view]').forEach(btn=>{const active=btn.dataset.reportView===view;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});
     $('reportCurrentLabel').textContent=reportViewLabels[view];
-    [state.jobChart,state.techChart,state.mixChart].forEach(chart=>{if(chart)chart.resize();});
+    [state.jobChart,state.techChart,state.mixChart,state.trendChart].forEach(chart=>{if(chart)chart.resize();});
   }
   document.querySelectorAll('[data-report-view]').forEach(btn=>btn.addEventListener('click',()=>setReportView(btn.dataset.reportView)));
   setReportView('overview');
