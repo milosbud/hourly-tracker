@@ -5,21 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#101a33" />
   <title>TG Flow | TG Ventilation Solutions</title>
+  <script>
+    (() => {
+      try {
+        const preference = localStorage.getItem('tgflow-theme-preference') || 'system';
+        const systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const dark = preference === 'dark' || (preference === 'system' && systemDark);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      } catch (_) { document.documentElement.dataset.theme = 'light'; }
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      color-scheme: light dark;
-      --bg:#f4f7fb; --surface:#fff; --surface-2:#f8faff; --text:#17233b;
-      --muted:#71809a; --border:#e5ebf4; --navy:#101a33; --navy-2:#182747;
-      --blue:#2878a8; --blue-soft:#e8f4fa; --teal:#16a6a0; --teal-soft:#e4f8f5;
-      --purple:#8b6df2; --orange:#f4a340; --red:#e45d6b; --shadow:0 12px 32px rgba(28,47,82,.07);
-      --radius:18px;
+      color-scheme:light;
+      --bg:#f3f6fa; --surface:#ffffff; --surface-2:#f7f9fc; --text:#172438;
+      --muted:#68788f; --border:#e3e9f1; --navy:#14243b; --navy-2:#1c314e;
+      --blue:#2878b8; --blue-soft:#eaf3fc; --teal:#15988f; --teal-soft:#e5f6f3;
+      --purple:#8064dc; --purple-soft:#f0edfb; --orange:#c9852b; --orange-soft:#fff3e2; --red:#d94f61;
+      --shadow:0 8px 26px rgba(23,42,68,.055); --radius:16px;
     }
     [data-theme="dark"] {
-      color-scheme:dark; --bg:#0b1220; --surface:#111c2e; --surface-2:#16243a; --text:#e8eefb;
-      --muted:#9aa9c2; --border:#273751; --blue-soft:#1c2c50; --teal-soft:#133b3a;
-      --shadow:0 12px 32px rgba(0,0,0,.2);
+      color-scheme:dark; --bg:#0d1522; --surface:#141f2e; --surface-2:#1a293b; --text:#e8eef7;
+      --muted:#9aa9bb; --border:#2a394d; --navy:#101b2a; --navy-2:#18283b;
+      --blue:#65a9e8; --blue-soft:#1b3048; --teal:#55c4b5; --teal-soft:#173a39;
+      --purple:#b2a0f4; --purple-soft:#302a49; --orange:#efb45e; --orange-soft:#42331f; --red:#ff8290;
+      --shadow:0 10px 30px rgba(0,0,0,.18);
     }
     *{box-sizing:border-box}
     body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -305,6 +318,90 @@
     }
     @media(max-width:390px){.stats{grid-template-columns:1fr 1fr}.stat-value{font-size:21px}.top-actions{gap:5px}.icon-btn{width:36px;height:36px}.job-directory-cards{grid-template-columns:minmax(0,1fr)}.job-directory-card{padding:10px}.job-card-actions button.icon-btn{width:32px;height:30px;min-width:32px;min-height:30px}}
     .audit-row summary{cursor:pointer;padding:4px 0}.audit-row pre{background:var(--surface-2,rgba(120,140,160,.08));padding:10px;border-radius:8px}
+
+    /* TG Flow visual system: consistent surfaces, controls and responsive workspace. */
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);letter-spacing:.005em;-webkit-font-smoothing:antialiased}
+    .app{grid-template-columns:264px minmax(0,1fr);background:var(--bg)}
+    .sidebar{position:sticky;top:0;height:100vh;min-height:100vh;padding:27px 17px 18px;gap:30px;background:linear-gradient(180deg,#14243b 0%,#172b45 100%);border-right:1px solid #ffffff12}
+    .sidebar .brand{padding:0 8px;gap:12px}
+    .sidebar .brand-mark{width:46px;height:46px;border-radius:12px;box-shadow:0 5px 18px #0002}
+    .sidebar .brand-name{font-size:18px;letter-spacing:-.55px}
+    .sidebar .brand-sub{font-size:10px;letter-spacing:.15px}
+    .nav-label{padding:0 12px;margin-bottom:10px;color:#91a4bf;font-size:10px;letter-spacing:1.35px}
+    .nav{gap:6px}
+    .nav button{min-height:45px;padding:11px 13px;border-radius:10px;color:#c0cde0;font-size:13px;font-weight:650;gap:12px}
+    .nav button.active{background:linear-gradient(100deg,#2878b8,#247f91);box-shadow:0 7px 18px #0b182a55;color:#fff}
+    .nav button.active .nav-icon{color:#fff}
+    .nav-icon{width:21px;font-size:15px;opacity:.9}
+    .sidebar-bottom{display:flex;align-items:center;gap:10px;margin-top:auto;padding:15px 9px 3px;border-top:1px solid #ffffff1b;color:#d9e3f1}
+    .sidebar-footer-mark{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#ffffff15;color:#fff;font-size:11px;font-weight:900;letter-spacing:.4px}
+    .sidebar-bottom strong{display:block;font-size:11px;line-height:1.3}
+    .sidebar-bottom small{display:block;margin-top:2px;color:#91a4bf;font-size:9px}
+    .main{min-width:0;padding:32px clamp(22px,3.2vw,54px) 52px}
+    .main-inner{width:min(100%,1460px);margin:0 auto}
+    .topbar{align-items:center;gap:22px;margin-bottom:27px;padding-bottom:19px;border-bottom:1px solid var(--border)}
+    .eyebrow{font-size:10px;letter-spacing:1.45px;color:var(--blue)}
+    h1{font-size:clamp(27px,2.4vw,34px);letter-spacing:-1.15px;font-weight:800;margin:4px 0 5px}
+    .subtitle{font-size:13px;line-height:1.55;color:var(--muted)}
+    .top-actions{gap:10px;flex-wrap:nowrap}
+    .appearance-control{display:flex;align-items:center;gap:7px;padding:5px 7px 5px 10px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--muted);white-space:nowrap}
+    .appearance-icon{font-size:16px;color:var(--blue);line-height:1}
+    .appearance-label{font-size:11px;font-weight:750}
+    .appearance-control select{width:auto;min-width:84px;padding:6px 23px 6px 7px;border:0;background:transparent;font-size:12px;font-weight:750;color:var(--text);box-shadow:none}
+    .appearance-control select:focus{outline:2px solid var(--blue);outline-offset:1px}
+    .user-chip{padding:6px 11px 6px 7px;border-radius:11px;box-shadow:none}
+    .avatar{border-radius:9px}
+    .logout-btn{min-height:38px;padding:8px 12px}
+    .panel{border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin-bottom:18px}
+    .panel-head{margin-bottom:17px}
+    .panel-title{font-size:15px;letter-spacing:-.2px}
+    .panel-description{font-size:12px;line-height:1.5}
+    .stat-card{border-radius:15px;box-shadow:var(--shadow);padding:18px}
+    .stat-value{font-size:29px;letter-spacing:-1.1px}
+    input,select,textarea{border-radius:10px;background:var(--surface);border-color:var(--border);color:var(--text)}
+    input::placeholder,textarea::placeholder{color:var(--muted);opacity:.78}
+    button{transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .16s ease}
+    button:focus-visible,[role="button"]:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 42%,transparent);outline-offset:2px}
+    .primary-btn{background:var(--blue);border-color:var(--blue);box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 18%,transparent)}
+    .primary-btn:hover{transform:translateY(-1px);box-shadow:0 7px 17px color-mix(in srgb,var(--blue) 22%,transparent)}
+    .secondary-btn,.icon-btn{box-shadow:none}
+    .secondary-btn:hover,.icon-btn:hover{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}
+    .table-wrap,.summary-table{border-color:var(--border);border-radius:12px}
+    th{background:var(--surface-2);color:var(--muted)}
+    .pill{background:var(--teal-soft);color:var(--teal)}
+    .blue{background:var(--blue-soft);color:var(--blue)}
+    .teal{background:var(--teal-soft);color:var(--teal)}
+    .purple{background:var(--purple-soft);color:var(--purple)}
+    .orange{background:var(--orange-soft);color:var(--orange)}
+    .notice{border:1px solid color-mix(in srgb,var(--blue) 16%,transparent)}
+    .notice.error{background:color-mix(in srgb,var(--red) 11%,var(--surface));color:var(--red)}
+    .notice.success{background:var(--teal-soft);color:var(--teal)}
+    .calendar-day{border-radius:9px}
+    .job-directory-card,.entry-card,.report-entry-card{border-radius:12px;box-shadow:none}
+    .job-directory-card:hover,.entry-card:hover{border-color:color-mix(in srgb,var(--blue) 45%,var(--border))}
+    .report-view-btn{border-radius:9px}
+    .report-view-btn.active{box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 22%,transparent)}
+    .report-total{background:linear-gradient(135deg,#172b45,#234663)}
+    [data-theme="dark"] .report-total{background:linear-gradient(135deg,#1c3047,#244760)}
+    [data-theme="dark"] .sidebar{background:linear-gradient(180deg,#101c2b 0%,#142337 100%)}
+    [data-theme="dark"] .login-wrap{background:radial-gradient(ellipse at 12% 8%,#19354a 0,transparent 34%),radial-gradient(ellipse at 95% 90%,#153c39 0,transparent 30%),var(--bg)}
+    [data-theme="dark"] .purple,[data-theme="dark"] .orange{color:var(--purple)}
+    [data-theme="dark"] .orange{color:var(--orange)}
+    [data-theme="dark"] .danger-btn:hover{background:#452632;border-color:var(--red)}
+    .mobile-nav{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(20,36,59,.96);border:1px solid #ffffff20}
+    @media(min-width:1100px){.main{padding-top:34px}.panel{padding:24px}.stats{gap:16px}}
+    @media(max-width:1050px){.app{grid-template-columns:226px minmax(0,1fr)}.sidebar{padding-inline:13px}.main{padding-inline:24px}}
+    @media(max-width:760px){
+      .app{display:block}.sidebar{display:none}.main{padding:17px 14px 94px}
+      .topbar{align-items:flex-start;margin-bottom:19px;padding-bottom:14px;gap:10px}
+      .topbar h1{font-size:25px}.topbar .top-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+      .appearance-control{padding:4px 5px 4px 8px;gap:4px}.appearance-label{display:none}.appearance-control select{min-width:78px;padding:6px 18px 6px 4px;font-size:11px}
+      .user-chip{display:none}.logout-btn{min-height:34px;padding:7px 9px}
+      .panel{padding:16px;border-radius:14px}.stat-card{padding:14px}
+      .mobile-nav{padding:6px;gap:3px}.mobile-nav button{min-height:52px}
+    }
+    @media(max-width:390px){.main{padding-inline:11px}.topbar h1{font-size:23px}.appearance-control select{min-width:70px}.logout-btn{font-size:10px;padding-inline:7px}.panel{padding:13px}}
   </style>
 </head>
 <body>
@@ -341,12 +438,16 @@
         <button data-page="people" class="admin-only hidden"><span class="nav-icon">[P]</span>People</button>
         <button data-page="audit" class="admin-only hidden"><span class="nav-icon">[A]</span>Audit history</button>
       </nav></div>
-      <div class="sidebar-bottom"><div class="secure-note"><span>*</span><span>Built for field teams<br><span style="opacity:.7">Hours, jobs and reporting in one place.</span></span></div></div>
+      <div class="sidebar-bottom" aria-label="Application identity"><span class="sidebar-footer-mark">TG</span><span><strong>TG Flow</strong><small>TG Ventilation Solutions</small></span></div>
     </aside>
     <main class="main" id="mainContent"><div class="main-inner">
       <header class="topbar">
         <div><div class="welcome-greeting hidden" id="welcomeGreeting"></div><div class="eyebrow" id="pageEyebrow">FIELD WORKSPACE</div><h1 id="pageTitle">Allocate hours</h1><p class="subtitle" id="pageSubtitle">Choose the job, date and hours. That’s it.</p></div>
-        <div class="top-actions"><div class="user-chip"><div class="avatar" id="userAvatar">F</div><div><div class="user-name" id="userName">Team member</div><div class="user-role" id="userRole">Technician</div></div></div><button class="secondary-btn logout-btn" id="logoutBtn">Sign out</button></div>
+        <div class="top-actions">
+          <label class="appearance-control" for="themePreference"><span class="appearance-icon" aria-hidden="true">◐</span><span class="appearance-label">Appearance</span><select id="themePreference" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <div class="user-chip"><div class="avatar" id="userAvatar">F</div><div><div class="user-name" id="userName">Team member</div><div class="user-role" id="userRole">Technician</div></div></div>
+          <button class="secondary-btn logout-btn" id="logoutBtn">Sign out</button>
+        </div>
       </header>
 
       <section id="page-log" class="page active">
@@ -1286,16 +1387,39 @@
     const editEntry=e.target.closest('.edit-person-entry');if(editEntry)editPersonEntry(editEntry.dataset.id,editEntry.dataset.person).catch(err=>showNotice('personEntryNotice',friendlyError(err),'error'));
     const deleteEntry=e.target.closest('.delete-person-entry');if(deleteEntry)deletePersonEntry(deleteEntry.dataset.id).catch(err=>showNotice('personEntryNotice',friendlyError(err),'error'));
   });
-  // Follow the device/browser appearance setting automatically; no manual toggle.
+  // Appearance defaults to the device preference; explicit choices are remembered locally.
   const systemTheme = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  const applySystemTheme = () => {
-    const dark = !!(systemTheme && systemTheme.matches);
+  const themePreferenceKey = 'tgflow-theme-preference';
+  let themePreference = 'system';
+  try {
+    const savedTheme = localStorage.getItem(themePreferenceKey);
+    if (['system','light','dark'].includes(savedTheme)) themePreference = savedTheme;
+  } catch (_) {}
+  function applyTheme() {
+    const dark = themePreference === 'dark' || (themePreference === 'system' && !!(systemTheme && systemTheme.matches));
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
     document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-  };
-  applySystemTheme();
-  if (systemTheme && systemTheme.addEventListener) systemTheme.addEventListener('change', applySystemTheme);
-  else if (systemTheme && systemTheme.addListener) systemTheme.addListener(applySystemTheme);
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (themeColor) themeColor.setAttribute('content', dark ? '#0d1522' : '#f3f6fa');
+    const selector = $('themePreference');
+    if (selector && selector.value !== themePreference) selector.value = themePreference;
+    if (state.user && document.querySelector('#page-reports.active')) {
+      // Rebuild visible charts so their labels and grid lines match the selected theme.
+      loadReport().catch(err => console.warn('Unable to refresh report theme:', err));
+    }
+  }
+  const themeSelector = $('themePreference');
+  if (themeSelector) {
+    themeSelector.value = themePreference;
+    themeSelector.addEventListener('change', () => {
+      themePreference = ['system','light','dark'].includes(themeSelector.value) ? themeSelector.value : 'system';
+      try { localStorage.setItem(themePreferenceKey, themePreference); } catch (_) {}
+      applyTheme();
+    });
+  }
+  applyTheme();
+  if (systemTheme && systemTheme.addEventListener) systemTheme.addEventListener('change', () => { if (themePreference === 'system') applyTheme(); });
+  else if (systemTheme && systemTheme.addListener) systemTheme.addListener(() => { if (themePreference === 'system') applyTheme(); });
   // Register the listener before restoring the session so a recovery event always
   // takes precedence over the normal "open the app for an existing session" flow.
   sb.auth.onAuthStateChange((event,session)=>{
