@@ -523,7 +523,30 @@
       body.print-management .management-summary-card,body.print-management .management-metric{break-inside:avoid}
     }
 
-  </style>
+  
+/* Reports page: always-visible inline filters */
+.report-filter-inline{margin:14px 0 18px;padding:14px 15px;border:1px solid var(--border);border-radius:13px;background:var(--surface-2)}
+.report-filter-inline-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
+.report-filter-inline-title{font-size:13px;font-weight:850;color:var(--text)}
+.report-filter-inline-subtitle{font-size:11px;color:var(--muted);margin-top:2px}
+.report-inline-presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.report-inline-presets .date-preset{padding:7px 10px;min-height:32px;font-size:11px}
+.report-inline-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:end}
+.report-inline-fields .field{min-width:0;margin:0}
+.report-inline-fields .field label{font-size:11px}
+.report-inline-fields input,.report-inline-fields select{width:100%;min-width:0}
+@media(max-width:760px){
+  .report-filter-inline{padding:12px}
+  .report-filter-inline-top{align-items:flex-start}
+  .report-inline-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .report-inline-presets .date-preset{padding:8px 4px;white-space:normal}
+  .report-inline-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+}
+@media(max-width:390px){
+  .report-filter-inline-top{gap:6px}
+  .report-filter-inline-top .secondary-btn{padding:7px 9px;font-size:11px}
+}
+</style>
 </head>
 <body>
   <div id="loginView" class="login-wrap">
@@ -666,14 +689,28 @@
 
       <section id="page-reports" class="page">
         <section class="panel">
-          <div class="panel-head"><div><h2 class="panel-title">Reports & insights</h2><p class="panel-description">Choose a report below. Your date, person and job filters apply to every view.</p></div><div class="report-actions"><button type="button" class="secondary-btn" id="reportFiltersOpen">☷ Filters</button><button class="secondary-btn" id="exportCsvBtn" type="button">↓ Export CSV</button></div></div>
+          <div class="panel-head"><div><h2 class="panel-title">Reports & insights</h2><p class="panel-description">Choose a report below. Your filters apply to every view.</p></div><div class="report-actions"><button class="secondary-btn" id="exportCsvBtn" type="button">↓ Export CSV</button></div></div>
           <div id="reportNotice" class="notice hidden"></div>
-          <div class="hidden" aria-hidden="true">
-            <input id="reportFrom" type="date"><input id="reportTo" type="date">
-            <select id="reportTech"><option value="">All technicians</option></select>
-            <select id="reportJob"><option value="">All jobs</option></select>
-            <button type="button" id="clearReportFilters">Reset filters</button>
-          </div>
+          <section class="report-filter-inline" aria-label="Report filters">
+            <div class="report-filter-inline-top">
+              <div><div class="report-filter-inline-title">Report filters</div><div class="report-filter-inline-subtitle">Changes apply automatically to every report.</div></div>
+              <button type="button" class="secondary-btn" id="clearReportFilters">Clear filters</button>
+            </div>
+            <div class="date-presets report-inline-presets" data-preset-group="report">
+              <button class="date-preset" type="button" data-date-preset="report:week">This week</button>
+              <button class="date-preset" type="button" data-date-preset="report:lastweek">Last week</button>
+              <button class="date-preset" type="button" data-date-preset="report:month">This month</button>
+              <button class="date-preset" type="button" data-date-preset="report:lastmonth">Last month</button>
+              <button class="date-preset" type="button" data-date-preset="report:all">All time</button>
+              <button class="date-preset" type="button" data-date-preset="report:custom">Custom dates</button>
+            </div>
+            <div class="report-inline-fields">
+              <div class="field"><label for="reportFrom">From date</label><input id="reportFrom" type="date"></div>
+              <div class="field"><label for="reportTo">To date</label><input id="reportTo" type="date"></div>
+              <div class="field"><label for="reportTech">Technician</label><select id="reportTech"><option value="">All technicians</option></select></div>
+              <div class="field"><label for="reportJob">Job</label><select id="reportJob"><option value="">All jobs</option></select></div>
+            </div>
+          </section>
           <div class="report-view-toolbar" role="group" aria-label="Choose a report">
             <button type="button" class="report-view-btn active" data-report-view="overview" aria-pressed="true">Overview</button>
             <button type="button" class="report-view-btn" data-report-view="job" aria-pressed="false">Hours by job</button>
@@ -771,7 +808,6 @@
       <button data-page="audit" class="admin-only hidden"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg></span>Audit</button>
     </nav>
     <div id="appToast" class="app-toast hidden" role="status" aria-live="polite"></div>
-    <button type="button" id="reportFilterToggle" class="report-filter-toggle hidden" aria-expanded="false"><span>☷</span> Filter reports</button>
     <div id="jobFormModal" class="job-form-modal hidden" role="dialog" aria-modal="true" aria-labelledby="jobFormTitle">
       <section class="job-form-dialog"><div class="panel-head"><div><h2 class="panel-title" id="jobFormTitle">Add a job</h2><p class="panel-description">Required: job number and job name/site.</p></div><button type="button" class="icon-btn small-icon" id="jobFormClose" aria-label="Close job form">×</button></div>
         <div id="jobFormNotice" class="notice hidden"></div><form id="jobForm"><div class="form-grid">
@@ -792,16 +828,6 @@
       <p class="small muted" id="jobFilterSummary">Shows each job’s total hours and the selected technician’s hours.</p>
       <button type="button" class="secondary-btn" id="jobFiltersReset">Reset filters</button>
     </div></section>
-    <section id="reportFilterFloat" class="report-filter-float hidden" aria-label="Floating report filters">
-      <div class="report-filter-head" id="reportFilterDrag"><strong>Filter reports</strong><button type="button" id="reportFilterClose" aria-label="Close filters" title="Close filters">×</button></div>
-      <div class="report-filter-body" id="reportFilterBody">
-        <div class="date-presets" data-preset-group="floating-report"><button class="date-preset" type="button" data-date-preset="floating-report:week">This week</button><button class="date-preset" type="button" data-date-preset="floating-report:lastweek">Last week</button><button class="date-preset" type="button" data-date-preset="floating-report:month">This month</button><button class="date-preset" type="button" data-date-preset="floating-report:lastmonth">Last month</button><button class="date-preset" type="button" data-date-preset="floating-report:all">All time</button><button class="date-preset" type="button" data-date-preset="floating-report:custom">Custom dates</button></div>
-        <div class="date-filter-fields"><div class="field"><label for="floatingReportFrom">From date</label><input id="floatingReportFrom" type="date"></div><div class="field"><label for="floatingReportTo">To date</label><input id="floatingReportTo" type="date"></div></div>
-        <div class="field"><label for="floatingReportTech">Technician</label><select id="floatingReportTech"><option value="">All technicians</option></select></div>
-        <div class="field"><label for="floatingReportJob">Job</label><select id="floatingReportJob"><option value="">All jobs</option></select></div>
-        <button type="button" class="secondary-btn" id="floatingReportReset" style="width:100%">Reset filters</button>
-      </div>
-    </section>
   </div>
 
 <script>
@@ -1089,7 +1115,7 @@
 
   function goPage(page) {
     if(!pageMeta[page] || (['dashboard','reports','jobs','people','audit'].includes(page)&&!state.isAdmin)) page='log';
-    if(page!=='reports'){$('reportFilterFloat').classList.add('hidden');$('reportFilterToggle').dataset.minimized='true';$('reportFilterToggle').classList.remove('hidden');}if(page!=='jobs'){$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.add('hidden');}
+    if(page!=='jobs'){$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.add('hidden');}
     window.scrollTo({top:0,left:0,behavior:'auto'});
     if(document.scrollingElement)document.scrollingElement.scrollTop=0;
     if($('mainContent'))$('mainContent').scrollTop=0;
@@ -1097,10 +1123,8 @@
     $(`page-${page}`).classList.add('active');
     document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
     $('pageEyebrow').textContent=pageMeta[page][0]; $('pageTitle').textContent=pageMeta[page][1]; $('pageSubtitle').textContent=pageMeta[page][2];
-    $('reportFilterFloat').classList.toggle('hidden',page!=='reports'||$('reportFilterToggle').dataset.minimized==='true');
-    $('reportFilterToggle').classList.toggle('hidden',page!=='reports'||$('reportFilterToggle').dataset.minimized!=='true');
     if(page==='dashboard') loadDashboard().catch(e=>showNotice('dashboardNotice',friendlyError(e),'error'));
-    if(page==='reports') { syncFloatingReportFilters(); markDatePreset('report',(!$('reportFrom').value&&!$('reportTo').value)?'all':'custom'); loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error')); }
+    if(page==='reports') { markDatePreset('report',(!$('reportFrom').value&&!$('reportTo').value)?'all':'custom'); loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error')); }
     if(page==='jobs') { $('jobFilterToggle').classList.remove('hidden'); loadJobs().catch(e=>showNotice('jobNotice',friendlyError(e),'error')); }
     if(page==='people') loadPeople().catch(e=>showNotice('peopleNotice',friendlyError(e),'error'));
     if(page==='audit') loadAuditLog().catch(e=>showNotice('auditNotice',friendlyError(e),'error'));
@@ -1118,28 +1142,24 @@
     return null;
   }
   function markDatePreset(scope, preset) {
-    const groups=scope==='report'||scope==='floating-report'?['report','floating-report']:[scope];
-    groups.forEach(group=>document.querySelectorAll(`[data-preset-group="${group}"] .date-preset`).forEach(btn => {
-      const normalized=group==='floating-report'?'report':group;
-      btn.classList.toggle('active', btn.dataset.datePreset === `${group}:${preset}` || (normalized==='report'&&scope==='floating-report'&&btn.dataset.datePreset===`floating-report:${preset}`));
-    }));
-  }
-  function syncFloatingReportFilters() {
-    if(!$('floatingReportFrom')) return;
-    $('floatingReportFrom').value=$('reportFrom').value; $('floatingReportTo').value=$('reportTo').value;
-    $('floatingReportTech').innerHTML=$('reportTech').innerHTML; $('floatingReportTech').value=$('reportTech').value;
-    $('floatingReportJob').innerHTML=$('reportJob').innerHTML; $('floatingReportJob').value=$('reportJob').value;
+    document.querySelectorAll(`[data-preset-group="${scope}"] .date-preset`).forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.datePreset === `${scope}:${preset}`);
+    });
   }
   function applyDatePreset(scope, preset) {
-    const actualScope=scope==='floating-report'?'report':scope;
-    if (preset === 'custom') { markDatePreset(actualScope, preset); const target=scope==='floating-report'?'floatingReportFrom':$(actualScope==='report'?'reportFrom':'entriesFrom'); if(target) target.focus(); return; }
+    if (preset === 'custom') {
+      markDatePreset(scope, preset);
+      const target=$(scope==='report'?'reportFrom':'entriesFrom');
+      if(target) target.focus();
+      return;
+    }
     const range=getPresetRange(preset); if(!range)return;
-    const from=$(actualScope==='report'?'reportFrom':'entriesFrom'), to=$(actualScope==='report'?'reportTo':'entriesTo');
-    from.value=range[0]; to.value=range[1]; markDatePreset(actualScope,preset); if(actualScope==='report')syncFloatingReportFilters();
-    if(actualScope==='report') loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));
+    const from=$(scope==='report'?'reportFrom':'entriesFrom'), to=$(scope==='report'?'reportTo':'entriesTo');
+    from.value=range[0]; to.value=range[1]; markDatePreset(scope,preset);
+    if(scope==='report') loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));
     else renderEntriesTable();
   }
-  function setCustomPresetOnDateChange(scope) { markDatePreset(scope,'custom'); if(scope==='report')syncFloatingReportFilters(); }
+  function setCustomPresetOnDateChange(scope) { markDatePreset(scope,'custom'); }
 
   function setTodayDefaults() {
     $('workDate').value=today(); $('reportFrom').value=''; $('reportTo').value=''; state.reportCalendarSelected=today();
@@ -1180,7 +1200,6 @@
 
   async function loadReport() {
     hideNotice('reportNotice');
-    syncFloatingReportFilters();
     const from=$('reportFrom').value||'1900-01-01', to=$('reportTo').value||today();
     let q=sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').gte('work_date',from).lte('work_date',to).order('work_date',{ascending:false}).limit(5000);
     const {data,error}=await q;if(error)throw error;
@@ -1204,7 +1223,7 @@
     $('reportHours').textContent=fmtHours(total);
     const techCount=new Set(filtered.map(r=>r.person_id||r.user_id)).size;
     $('reportSummaryNote').textContent=`${filtered.length} allocation${filtered.length===1?'':'s'} · ${techCount} technician${techCount===1?'':'s'} · ${new Set(filtered.map(r=>r.job_id)).size} job${new Set(filtered.map(r=>r.job_id)).size===1?'':'s'}`;
-    await populateTechFilter(rows); syncFloatingReportFilters();
+    await populateTechFilter(rows);
     renderAllocationSummary(filtered); renderReportCalendar(filtered); renderCharts(filtered); renderReportTable(filtered); renderWeeklyTrend(filtered); renderManagementSummary(filtered,state.previousReportRows);
   }
   function renderAllocationSummary(rows) {
@@ -1625,20 +1644,8 @@
     });
   }
   $('jobFormModal').addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea'))setTimeout(()=>keepJobFieldVisible(e.target),120);});
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{const field=$('jobFormModal').querySelector('input:focus,select:focus,textarea:focus');if(field)setTimeout(()=>keepJobFieldVisible(field),80);});$('jobDirectorySearch').addEventListener('input',renderJobDirectory);$('jobDirectoryStatus').addEventListener('change',renderJobDirectory);$('jobDirectoryTech').addEventListener('change',renderJobDirectory);$('jobFiltersReset').addEventListener('click',()=>{$('jobDirectorySearch').value='';$('jobDirectoryStatus').value='all';$('jobDirectoryTech').value='';renderJobDirectory();});$('jobFiltersOpen').addEventListener('click',()=>{const panel=$('jobFilterFloat'),opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('jobFilterToggle').classList.toggle('hidden',opening);$('jobFilterToggle').setAttribute('aria-expanded',String(opening));});$('jobFilterToggle').addEventListener('click',()=>{$('jobFilterFloat').classList.remove('hidden');$('jobFilterToggle').classList.add('hidden');$('jobFilterToggle').setAttribute('aria-expanded','true');});$('jobFilterClose').addEventListener('click',()=>{$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.remove('hidden');$('jobFilterToggle').setAttribute('aria-expanded','false');});function positionReportFilter(anchor){const panel=$('reportFilterFloat'),rect=anchor.getBoundingClientRect(),width=Math.min(370,window.innerWidth-24);panel.style.width=width+'px';panel.style.left=Math.max(12,Math.min(rect.right-width,window.innerWidth-width-12))+'px';panel.style.top=Math.min(rect.bottom+8,window.innerHeight-panel.offsetHeight-12)+'px';panel.style.right='auto';panel.style.bottom='auto';}
-  function openReportFilter(anchor){const panel=$('reportFilterFloat');panel.classList.remove('hidden');positionReportFilter(anchor||$('reportFiltersOpen'));$('reportFilterToggle').classList.add('hidden');$('reportFilterToggle').dataset.minimized='false';$('reportFilterToggle').setAttribute('aria-expanded','true');}
-  $('reportFiltersOpen').addEventListener('click',()=>{const panel=$('reportFilterFloat');if(panel.classList.contains('hidden'))openReportFilter($('reportFiltersOpen'));else{panel.classList.add('hidden');$('reportFilterToggle').classList.remove('hidden');$('reportFilterToggle').dataset.minimized='true';$('reportFilterToggle').setAttribute('aria-expanded','false');}});
-  $('reportFilterToggle').dataset.minimized='true';
-  $('reportFilterFloat').classList.add('hidden');
-  $('reportFilterClose').addEventListener('click',()=>{$('reportFilterFloat').classList.add('hidden');$('reportFilterToggle').dataset.minimized='true';$('reportFilterToggle').classList.remove('hidden');$('reportFilterToggle').setAttribute('aria-expanded','false');});
-  $('reportFilterToggle').addEventListener('click',()=>openReportFilter($('reportFiltersOpen')));
-  window.addEventListener('resize',()=>{if(!$('reportFilterFloat').classList.contains('hidden'))positionReportFilter($('reportFiltersOpen'));});
-  document.addEventListener('click',e=>{const panel=$('reportFilterFloat');if(!panel.classList.contains('hidden')&&!panel.contains(e.target)&&!$('reportFilterToggle').contains(e.target)&&!$('reportFiltersOpen').contains(e.target)&&!e.target.closest('[data-date-preset^="floating-report:"]')){panel.classList.add('hidden');$('reportFilterToggle').dataset.minimized='true';$('reportFilterToggle').classList.remove('hidden');$('reportFilterToggle').setAttribute('aria-expanded','false');}});
-  ['floatingReportFrom','floatingReportTo'].forEach((id,i)=>$(id).addEventListener('change',()=>{const target=i===0?'reportFrom':'reportTo';$(target).value=$(id).value;setCustomPresetOnDateChange('report');loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));
-  ['floatingReportTech','floatingReportJob'].forEach((id,i)=>$(id).addEventListener('change',()=>{const target=i===0?'reportTech':'reportJob';$(target).value=$(id).value;loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));
-  $('floatingReportReset').addEventListener('click',()=>{$('clearReportFilters').click();syncFloatingReportFilters();});
-  $('clearReportFilters').addEventListener('click',()=>{setTodayDefaults();$('reportTech').value='';$('reportJob').value='';markDatePreset('report','all');syncFloatingReportFilters();loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));});
-  ['reportFrom','reportTo'].forEach(id=>$(id).addEventListener('change',()=>{setCustomPresetOnDateChange('report');loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));['reportTech','reportJob'].forEach(id=>$(id).addEventListener('change',()=>{syncFloatingReportFilters();loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{const field=$('jobFormModal').querySelector('input:focus,select:focus,textarea:focus');if(field)setTimeout(()=>keepJobFieldVisible(field),80);});$('jobDirectorySearch').addEventListener('input',renderJobDirectory);$('jobDirectoryStatus').addEventListener('change',renderJobDirectory);$('jobDirectoryTech').addEventListener('change',renderJobDirectory);$('jobFiltersReset').addEventListener('click',()=>{$('jobDirectorySearch').value='';$('jobDirectoryStatus').value='all';$('jobDirectoryTech').value='';renderJobDirectory();});$('jobFiltersOpen').addEventListener('click',()=>{const panel=$('jobFilterFloat'),opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('jobFilterToggle').classList.toggle('hidden',opening);$('jobFilterToggle').setAttribute('aria-expanded',String(opening));});$('jobFilterToggle').addEventListener('click',()=>{$('jobFilterFloat').classList.remove('hidden');$('jobFilterToggle').classList.add('hidden');$('jobFilterToggle').setAttribute('aria-expanded','true');});$('jobFilterClose').addEventListener('click',()=>{$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.remove('hidden');$('jobFilterToggle').setAttribute('aria-expanded','false');});  $('clearReportFilters').addEventListener('click',()=>{setTodayDefaults();$('reportTech').value='';$('reportJob').value='';markDatePreset('report','all');loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));});
+  ['reportFrom','reportTo'].forEach(id=>$(id).addEventListener('change',()=>{setCustomPresetOnDateChange('report');loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));['reportTech','reportJob'].forEach(id=>$(id).addEventListener('change',()=>{loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error'));}));
   $('dashboardPreset').addEventListener('change',()=>{const custom=$('dashboardPreset').value==='custom';document.querySelectorAll('.dashboard-custom-date').forEach(el=>el.classList.toggle('hidden',!custom));if(!custom)loadDashboard().catch(e=>showNotice('dashboardNotice',friendlyError(e),'error'));});
   ['dashboardFrom','dashboardTo'].forEach(id=>$(id).addEventListener('change',()=>{if($('dashboardPreset').value==='custom')loadDashboard().catch(e=>showNotice('dashboardNotice',friendlyError(e),'error'));}));
   $('dashboardRefresh').addEventListener('click',()=>loadDashboard().catch(e=>showNotice('dashboardNotice',friendlyError(e),'error')));
