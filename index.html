@@ -1735,6 +1735,18 @@
   });
   // Appearance defaults to the device preference; explicit choices are remembered locally.
   const systemTheme = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  // Keep report filters visible on desktop while using a collapsed disclosure on mobile.
+  const reportFilterDisclosure = document.querySelector('.report-filter-disclosure');
+  const reportFilterMobileQuery = window.matchMedia('(max-width:760px)');
+  function syncReportFilterDisclosure() {
+    if (!reportFilterDisclosure) return;
+    if (reportFilterMobileQuery.matches) reportFilterDisclosure.removeAttribute('open');
+    else reportFilterDisclosure.setAttribute('open', '');
+  }
+  syncReportFilterDisclosure();
+  if (reportFilterMobileQuery.addEventListener) reportFilterMobileQuery.addEventListener('change', syncReportFilterDisclosure);
+  else if (reportFilterMobileQuery.addListener) reportFilterMobileQuery.addListener(syncReportFilterDisclosure);
+
   const themePreferenceKey = 'tgflow-theme-preference';
   let themePreference = 'system';
   try {
