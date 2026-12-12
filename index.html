@@ -194,10 +194,10 @@
     .dashboard-range select{min-width:145px}
     .dashboard-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
     .dashboard-stat{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:17px;box-shadow:var(--shadow);min-width:0}
-    .dashboard-stat:after{content:"";position:absolute;width:82px;height:82px;border-radius:50%;right:-28px;bottom:-38px;background:var(--blue-soft);opacity:.8}
+    .dashboard-stat:after{content:"";position:absolute;width:82px;height:82px;border-radius:50%;right:-28px;bottom:-38px;background:var(--blue-soft);opacity:.22}
     .dashboard-stat-label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.25px}
     .dashboard-stat-value{font-size:29px;line-height:1.2;font-weight:900;letter-spacing:-1px;margin:11px 0 3px;position:relative;z-index:1}
-    .dashboard-stat-note{font-size:11px;color:var(--muted)}
+    .dashboard-stat-note{font-size:11px;color:var(--muted);position:relative;z-index:1;line-height:1.4;max-width:100%;overflow-wrap:anywhere}
     .dashboard-stat-icon{float:right;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--blue-soft);color:var(--blue);font-size:16px}
     .dashboard-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:stretch}
     .dashboard-panel{min-width:0;margin-bottom:16px}
@@ -217,7 +217,20 @@
     .dashboard-recent-hours{font-size:13px;font-weight:900;color:var(--teal);white-space:nowrap}
     .dashboard-note{font-size:10px;color:var(--muted);margin:12px 0 0}
     @media(max-width:1050px){.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-grid{grid-template-columns:1fr}}
-    @media(max-width:520px){.dashboard-stats{gap:8px}.dashboard-stat{padding:12px}.dashboard-stat-value{font-size:24px}.dashboard-stat-icon{width:29px;height:29px}.dashboard-range{width:100%}.dashboard-range .field{flex:1;min-width:calc(50% - 6px)}.dashboard-range select{width:100%}.dashboard-quick-actions{gap:7px}.dashboard-action{padding:9px;font-size:11px}}
+    @media(max-width:520px){
+      .dashboard-stats{gap:8px}
+      .dashboard-stat{padding:11px;min-height:118px}
+      .dashboard-stat:after{display:none}
+      .dashboard-stat-label{font-size:10px;line-height:1.3;padding-right:27px}
+      .dashboard-stat-value{font-size:23px;margin:9px 0 3px}
+      .dashboard-stat-note{font-size:10px;line-height:1.35;max-width:100%;overflow-wrap:anywhere}
+      .dashboard-stat-icon{width:29px;height:29px}
+      .dashboard-range{width:100%}
+      .dashboard-range .field{flex:1;min-width:calc(50% - 6px)}
+      .dashboard-range select{width:100%}
+      .dashboard-quick-actions{gap:7px}
+      .dashboard-action{padding:9px;font-size:11px}
+    }
 
     .hidden{display:none!important}
     .logout-btn{padding:5px 8px;font-size:10px;min-height:28px;border-radius:8px;gap:5px}
@@ -524,8 +537,18 @@
     }
 
   
-/* Reports page: always-visible inline filters */
-.report-filter-inline{margin:14px 0 18px;padding:14px 15px;border:1px solid var(--border);border-radius:13px;background:var(--surface-2)}
+/* Reports page: collapsible filters on mobile */
+.report-filter-inline{
+  margin:14px 0 18px;
+  padding:0;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:var(--surface-2);
+  overflow:hidden;
+}
+.report-filter-disclosure>summary{display:none;list-style:none}
+.report-filter-disclosure>summary::-webkit-details-marker{display:none}
+.report-filter-content{display:block;padding:14px 15px}
 .report-filter-inline-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
 .report-filter-inline-title{font-size:13px;font-weight:850;color:var(--text)}
 .report-filter-inline-subtitle{font-size:11px;color:var(--muted);margin-top:2px}
@@ -536,7 +559,16 @@
 .report-inline-fields .field label{font-size:11px}
 .report-inline-fields input,.report-inline-fields select{width:100%;min-width:0}
 @media(max-width:760px){
-  .report-filter-inline{padding:12px}
+  .report-filter-disclosure>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;cursor:pointer;background:var(--surface-2);list-style:none}
+  .report-filter-disclosure>summary::-webkit-details-marker{display:none}
+  .report-filter-summary-title{display:flex;align-items:center;gap:9px;min-width:0}
+  .report-filter-summary-icon{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:9px;background:var(--blue-soft);color:var(--blue);font-size:15px}
+  .report-filter-summary-title strong{display:block;font-size:12px;font-weight:850;color:var(--text)}
+  .report-filter-summary-title small{display:block;font-size:10px;color:var(--muted);margin-top:1px}
+  .report-filter-summary-action{flex:0 0 auto;color:var(--blue);font-size:11px;font-weight:800}
+  .report-filter-disclosure[open]>summary{border-bottom:1px solid var(--border)}
+  .report-filter-disclosure:not([open])>.report-filter-content{display:none}
+  .report-filter-disclosure[open]>.report-filter-content{display:block;padding:11px}
   .report-filter-inline-top{align-items:flex-start}
   .report-inline-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .report-inline-presets .date-preset{padding:8px 4px;white-space:normal}
@@ -546,6 +578,7 @@
   .report-filter-inline-top{gap:6px}
   .report-filter-inline-top .secondary-btn{padding:7px 9px;font-size:11px}
 }
+
 </style>
 </head>
 <body>
@@ -691,7 +724,18 @@
         <section class="panel">
           <div class="panel-head"><div><h2 class="panel-title">Reports & insights</h2><p class="panel-description">Choose a report below. Your filters apply to every view.</p></div><div class="report-actions"><button class="secondary-btn" id="exportCsvBtn" type="button">↓ Export CSV</button></div></div>
           <div id="reportNotice" class="notice hidden"></div>
-          <section class="report-filter-inline" aria-label="Report filters">
+          <details class="report-filter-inline report-filter-disclosure" aria-label="Report filters">
+            <summary>
+              <span class="report-filter-summary-title">
+                <span class="report-filter-summary-icon" aria-hidden="true">☷</span>
+                <span>
+                  <strong>Report filters</strong>
+                  <small>Adjust date, technician or job</small>
+                </span>
+              </span>
+              <span class="report-filter-summary-action">Edit <span aria-hidden="true">⌄</span></span>
+            </summary>
+            <div class="report-filter-content">
             <div class="report-filter-inline-top">
               <div><div class="report-filter-inline-title">Report filters</div><div class="report-filter-inline-subtitle">Changes apply automatically to every report.</div></div>
               <button type="button" class="secondary-btn" id="clearReportFilters">Clear filters</button>
@@ -710,7 +754,8 @@
               <div class="field"><label for="reportTech">Technician</label><select id="reportTech"><option value="">All technicians</option></select></div>
               <div class="field"><label for="reportJob">Job</label><select id="reportJob"><option value="">All jobs</option></select></div>
             </div>
-          </section>
+            </div>
+          </details>
           <div class="report-view-toolbar" role="group" aria-label="Choose a report">
             <button type="button" class="report-view-btn active" data-report-view="overview" aria-pressed="true">Overview</button>
             <button type="button" class="report-view-btn" data-report-view="job" aria-pressed="false">Hours by job</button>
