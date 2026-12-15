@@ -697,7 +697,7 @@
                 <div class="field full"><label for="jobSearch">Job</label><div class="job-picker"><input id="jobSearch" class="job-picker-input" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="jobPickerList" placeholder="Tap to view or search jobs"><span class="job-picker-caret">▾</span><div id="jobPickerList" class="job-picker-list hidden" role="listbox"></div></div><select id="jobSelect" required aria-label="Choose a job" class="hidden"><option value="">Choose a job...</option></select><div class="job-search-hint" id="jobSearchHint">Tap to view available jobs.</div></div>
                 <div class="field"><label for="workDate">Date</label><input id="workDate" type="date" required></div>
                 <div class="field full"><label>Time allocated</label><input id="hours" type="hidden"><div class="duration-control" data-duration-control="entry">
-                  <div class="duration-inputs"><div class="duration-input-group"><label for="entryDurationHours">Hours</label><input id="entryDurationHours" type="number" inputmode="numeric" min="0" max="24" step="1" value="0"></div><div class="duration-input-group"><label for="entryDurationMinutes">Minutes</label><select id="entryDurationMinutes"><option value="0">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select></div></div>
+                  <div class="duration-inputs"><div class="duration-input-group"><label for="entryDurationHours">Hours</label><input id="entryDurationHours" type="number" inputmode="numeric" min="0" max="24" step="1" value="0"></div><div class="duration-input-group"><label for="entryDurationMinutes">Minutes</label><input id="entryDurationMinutes" class="duration-minute-input" type="number" inputmode="numeric" min="0" max="45" step="15" value="0" aria-label="Minutes (0, 15, 30 or 45)"></div></div>
                   <div class="duration-total" data-duration-total>0 hours</div>
                   <div class="duration-additions" aria-label="Add time"><button type="button" class="duration-add" data-duration-add="15">+15m</button><button type="button" class="duration-add" data-duration-add="30">+30m</button><button type="button" class="duration-add" data-duration-add="45">+45m</button><button type="button" class="duration-add" data-duration-add="60">+1h</button><button type="button" class="duration-add" data-duration-add="120">+2h</button></div>
                   <div class="duration-actions"><button type="button" class="secondary-btn" data-duration-undo>Undo</button><button type="button" class="secondary-btn" data-duration-reset>Reset</button></div>
@@ -832,7 +832,7 @@
               <div class="field"><label for="personEntryJob">Job *</label><select id="personEntryJob" required><option value="">Choose a job...</option></select></div>
               <div class="field"><label for="personEntryDate">Date *</label><input id="personEntryDate" type="date" required></div>
               <div class="field full"><label>Time allocated *</label><input id="personEntryHours" type="hidden"><div class="duration-control" data-duration-control="personEntry">
-                <div class="duration-inputs"><div class="duration-input-group"><label for="personEntryDurationHours">Hours</label><input id="personEntryDurationHours" type="number" inputmode="numeric" min="0" max="24" step="1" value="0"></div><div class="duration-input-group"><label for="personEntryDurationMinutes">Minutes</label><select id="personEntryDurationMinutes"><option value="0">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select></div></div>
+                <div class="duration-inputs"><div class="duration-input-group"><label for="personEntryDurationHours">Hours</label><input id="personEntryDurationHours" type="number" inputmode="numeric" min="0" max="24" step="1" value="0"></div><div class="duration-input-group"><label for="personEntryDurationMinutes">Minutes</label><input id="personEntryDurationMinutes" class="duration-minute-input" type="number" inputmode="numeric" min="0" max="45" step="15" value="0" aria-label="Minutes (0, 15, 30 or 45)"></div></div>
                 <div class="duration-total" data-duration-total>0 hours</div>
                 <div class="duration-additions" aria-label="Add time"><button type="button" class="duration-add" data-duration-add="15">+15m</button><button type="button" class="duration-add" data-duration-add="30">+30m</button><button type="button" class="duration-add" data-duration-add="45">+45m</button><button type="button" class="duration-add" data-duration-add="60">+1h</button><button type="button" class="duration-add" data-duration-add="120">+2h</button></div>
                 <div class="duration-actions"><button type="button" class="secondary-btn" data-duration-undo>Undo</button><button type="button" class="secondary-btn" data-duration-reset>Reset</button></div>
@@ -1245,7 +1245,7 @@
     if(clearUndo)durationUndoStacks[controlName]=[];
     const hours=Math.floor(safeMinutes/60), minutes=safeMinutes%60;
     const hourInput=root.querySelector('input[type="number"]');
-    const minuteInput=root.querySelector('select');
+    const minuteInput=root.querySelector('.duration-minute-input');
     hourInput.value=hours; minuteInput.value=String(minutes);
     minuteInput.disabled=hours>=24;
     const hidden=$(controlName==='entry'?'hours':'personEntryHours');
@@ -1258,7 +1258,7 @@
 
   function getDuration(controlName) {
     const root=document.querySelector(`[data-duration-control="${controlName}"]`);
-    return Number(root.querySelector('input[type="number"]').value||0)*60+Number(root.querySelector('select').value||0);
+    return Number(root.querySelector('input[type="number"]').value||0)*60+Number(root.querySelector('.duration-minute-input').value||0);
   }
 
   function wireDurationControl(controlName) {
@@ -1269,11 +1269,11 @@
       if(!Number.isFinite(hours))hours=0;
       hours=Math.max(0,Math.min(24,Math.floor(hours)));
       hoursInput.value=hours;
-      const minutes=hours===24?0:Number(root.querySelector('select').value||0);
+      const minutes=hours===24?0:Number(root.querySelector('.duration-minute-input').value||0);
       setDuration(controlName,hours*60+minutes,true);
     };
     root.querySelector('input[type="number"]').addEventListener('input',updateFromInputs);
-    root.querySelector('select').addEventListener('change',updateFromInputs);
+    root.querySelector('.duration-minute-input').addEventListener('change',updateFromInputs);
     root.querySelectorAll('[data-duration-add]').forEach(button=>button.addEventListener('click',()=>{
       const current=getDuration(controlName),addition=Number(button.dataset.durationAdd);
       if(current+addition>1440)return;
