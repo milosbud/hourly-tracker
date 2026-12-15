@@ -275,9 +275,17 @@
     .job-picker-option strong{display:block;font-size:12px}
     .job-picker-option span{display:block;font-size:11px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
     .job-picker-empty{padding:12px;color:var(--muted);font-size:12px}
-    .quick-hours{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
-    .quick-hour{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:9px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer}
-    .quick-hour:hover,.quick-hour.active{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+    .duration-control{display:grid;gap:9px;margin-top:7px}
+    .duration-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+    .duration-input-group{display:grid;gap:4px}
+    .duration-input-group label{font-size:10px;color:var(--muted);font-weight:750}
+    .duration-total{font-size:12px;font-weight:850;color:var(--teal);min-height:16px}
+    .duration-additions{display:flex;gap:6px;flex-wrap:wrap}
+    .duration-add{border:1px solid var(--border);background:var(--surface-2);color:var(--text);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer}
+    .duration-add:hover:not(:disabled){border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+    .duration-add:disabled{opacity:.4;cursor:not-allowed}
+    .duration-actions{display:flex;gap:7px}
+    .duration-actions button{padding:6px 10px;font-size:11px}
     .entries-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}
     .entries-overview-card{border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:12px;min-width:0}
     .entries-overview-label{font-size:11px;color:var(--muted);font-weight:750}
@@ -688,7 +696,12 @@
               <div class="form-grid">
                 <div class="field full"><label for="jobSearch">Job</label><div class="job-picker"><input id="jobSearch" class="job-picker-input" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="jobPickerList" placeholder="Tap to view or search jobs"><span class="job-picker-caret">▾</span><div id="jobPickerList" class="job-picker-list hidden" role="listbox"></div></div><select id="jobSelect" required aria-label="Choose a job" class="hidden"><option value="">Choose a job...</option></select><div class="job-search-hint" id="jobSearchHint">Tap to view available jobs.</div></div>
                 <div class="field"><label for="workDate">Date</label><input id="workDate" type="date" required></div>
-                <div class="field"><label for="hours">Hours</label><input id="hours" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" required placeholder="e.g. 8"><div class="quick-hours" aria-label="Quick hour amounts"><button type="button" class="quick-hour" data-hours="2">2 h</button><button type="button" class="quick-hour" data-hours="4">4 h</button><button type="button" class="quick-hour" data-hours="6">6 h</button><button type="button" class="quick-hour" data-hours="8">8 h</button><button type="button" class="quick-hour" data-hours="10">10 h</button></div></div>
+                <div class="field full"><label>Time allocated</label><input id="hours" type="hidden"><div class="duration-control" data-duration-control="entry">
+                  <div class="duration-inputs"><div class="duration-input-group"><label for="entryDurationHours">Hours</label><input id="entryDurationHours" type="number" inputmode="numeric" min="0" max="24" step="1" value="0"></div><div class="duration-input-group"><label for="entryDurationMinutes">Minutes</label><select id="entryDurationMinutes"><option value="0">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select></div></div>
+                  <div class="duration-total" data-duration-total>0 hours</div>
+                  <div class="duration-additions" aria-label="Add time"><button type="button" class="duration-add" data-duration-add="15">+15m</button><button type="button" class="duration-add" data-duration-add="30">+30m</button><button type="button" class="duration-add" data-duration-add="45">+45m</button><button type="button" class="duration-add" data-duration-add="60">+1h</button><button type="button" class="duration-add" data-duration-add="120">+2h</button></div>
+                  <div class="duration-actions"><button type="button" class="secondary-btn" data-duration-undo>Undo</button><button type="button" class="secondary-btn" data-duration-reset>Reset</button></div>
+                </div></div>
                 <div class="field full"><label for="description">Notes <span class="muted" style="font-weight:500">(optional)</span></label><input id="description" maxlength="500" placeholder="Optional details about the work"></div>
               </div>
               <div class="form-actions"><button class="secondary-btn hidden" type="button" id="cancelEditBtn">Cancel edit</button><button class="primary-btn" type="submit" id="saveEntryBtn">Allocate hours</button></div>
@@ -818,7 +831,12 @@
               <div class="field"><label for="personEntryPerson">Person *</label><select id="personEntryPerson" required><option value="">Choose a person...</option></select></div>
               <div class="field"><label for="personEntryJob">Job *</label><select id="personEntryJob" required><option value="">Choose a job...</option></select></div>
               <div class="field"><label for="personEntryDate">Date *</label><input id="personEntryDate" type="date" required></div>
-              <div class="field"><label for="personEntryHours">Hours *</label><input id="personEntryHours" type="number" min="0.25" max="24" step="0.25" required placeholder="e.g. 8"></div>
+              <div class="field full"><label>Time allocated *</label><input id="personEntryHours" type="hidden"><div class="duration-control" data-duration-control="personEntry">
+                <div class="duration-inputs"><div class="duration-input-group"><label for="personEntryDurationHours">Hours</label><input id="personEntryDurationHours" type="number" inputmode="numeric" min="0" max="24" step="1" value="0"></div><div class="duration-input-group"><label for="personEntryDurationMinutes">Minutes</label><select id="personEntryDurationMinutes"><option value="0">00</option><option value="15">15</option><option value="30">30</option><option value="45">45</option></select></div></div>
+                <div class="duration-total" data-duration-total>0 hours</div>
+                <div class="duration-additions" aria-label="Add time"><button type="button" class="duration-add" data-duration-add="15">+15m</button><button type="button" class="duration-add" data-duration-add="30">+30m</button><button type="button" class="duration-add" data-duration-add="45">+45m</button><button type="button" class="duration-add" data-duration-add="60">+1h</button><button type="button" class="duration-add" data-duration-add="120">+2h</button></div>
+                <div class="duration-actions"><button type="button" class="secondary-btn" data-duration-undo>Undo</button><button type="button" class="secondary-btn" data-duration-reset>Reset</button></div>
+              </div></div>
               <div class="field full"><label for="personEntryDescription">Notes (optional)</label><input id="personEntryDescription" maxlength="500" placeholder="Optional details about the work"></div>
             </div>
             <div class="form-actions"><button type="button" class="secondary-btn hidden" id="cancelPersonEntryBtn">Cancel edit</button><button type="submit" class="primary-btn" id="savePersonEntryBtn">Allocate hours</button></div>
@@ -1210,6 +1228,66 @@
     $('workDate').value=today(); $('reportFrom').value=''; $('reportTo').value=''; state.reportCalendarSelected=today();
   }
 
+  const durationUndoStacks = { entry: [], personEntry: [] };
+
+  function durationLabel(totalMinutes) {
+    const hours=Math.floor(totalMinutes/60), minutes=totalMinutes%60;
+    if(!hours&&!minutes)return '0 hours';
+    if(!minutes)return `${hours} ${hours===1?'hour':'hours'}`;
+    if(!hours)return `${minutes} minutes`;
+    return `${hours}h ${String(minutes).padStart(2,'0')}m`;
+  }
+
+  function setDuration(controlName,totalMinutes,clearUndo=false) {
+    const root=document.querySelector(`[data-duration-control="${controlName}"]`);
+    if(!root)return;
+    const safeMinutes=Math.max(0,Math.min(1440,Math.round(totalMinutes/15)*15));
+    if(clearUndo)durationUndoStacks[controlName]=[];
+    const hours=Math.floor(safeMinutes/60), minutes=safeMinutes%60;
+    const hourInput=root.querySelector('input[type="number"]');
+    const minuteInput=root.querySelector('select');
+    hourInput.value=hours; minuteInput.value=String(minutes);
+    minuteInput.disabled=hours>=24;
+    const hidden=$(controlName==='entry'?'hours':'personEntryHours');
+    hidden.value=(safeMinutes/60).toFixed(2);
+    root.querySelector('[data-duration-total]').textContent=durationLabel(safeMinutes);
+    root.querySelectorAll('[data-duration-add]').forEach(button=>{button.disabled=safeMinutes+Number(button.dataset.durationAdd)>1440;});
+    root.querySelector('[data-duration-undo]').disabled=durationUndoStacks[controlName].length===0;
+    root.querySelector('[data-duration-reset]').disabled=safeMinutes===0;
+  }
+
+  function getDuration(controlName) {
+    const root=document.querySelector(`[data-duration-control="${controlName}"]`);
+    return Number(root.querySelector('input[type="number"]').value||0)*60+Number(root.querySelector('select').value||0);
+  }
+
+  function wireDurationControl(controlName) {
+    const root=document.querySelector(`[data-duration-control="${controlName}"]`);
+    const updateFromInputs=()=>{
+      const hoursInput=root.querySelector('input[type="number"]');
+      let hours=Number(hoursInput.value||0);
+      if(!Number.isFinite(hours))hours=0;
+      hours=Math.max(0,Math.min(24,Math.floor(hours)));
+      hoursInput.value=hours;
+      const minutes=hours===24?0:Number(root.querySelector('select').value||0);
+      setDuration(controlName,hours*60+minutes,true);
+    };
+    root.querySelector('input[type="number"]').addEventListener('input',updateFromInputs);
+    root.querySelector('select').addEventListener('change',updateFromInputs);
+    root.querySelectorAll('[data-duration-add]').forEach(button=>button.addEventListener('click',()=>{
+      const current=getDuration(controlName),addition=Number(button.dataset.durationAdd);
+      if(current+addition>1440)return;
+      durationUndoStacks[controlName].push(current);
+      setDuration(controlName,current+addition);
+    }));
+    root.querySelector('[data-duration-undo]').addEventListener('click',()=>{
+      const previous=durationUndoStacks[controlName].pop();
+      if(previous!==undefined)setDuration(controlName,previous);
+    });
+    root.querySelector('[data-duration-reset]').addEventListener('click',()=>setDuration(controlName,0,true));
+    setDuration(controlName,0,true);
+  }
+
   async function saveEntry(event) {
     event.preventDefault(); hideNotice('entryNotice');
     const id=$('entryId').value, payload={job_id:$('jobSelect').value,work_date:$('workDate').value,hours:Number($('hours').value),description:$('description').value.trim()||null};
@@ -1228,11 +1306,11 @@
   }
 
   function resetEntryForm() {
-    $('entryForm').reset(); document.querySelectorAll('[data-hours]').forEach(b=>b.classList.remove('active')); $('entryId').value=''; $('workDate').value=today(); $('entryFormTitle').textContent='New allocation'; $('saveEntryBtn').textContent='Allocate hours'; $('jobSearch').value=''; $('jobSelect').value=''; $('jobPickerList').classList.add('hidden'); $('jobPickerList').classList.remove('open'); $('jobSearch').setAttribute('aria-expanded','false'); renderJobOptions(); $('cancelEditBtn').classList.add('hidden');
+    $('entryForm').reset(); setDuration('entry',0,true); $('entryId').value=''; $('workDate').value=today(); $('entryFormTitle').textContent='New allocation'; $('saveEntryBtn').textContent='Allocate hours'; $('jobSearch').value=''; $('jobSelect').value=''; $('jobPickerList').classList.add('hidden'); $('jobPickerList').classList.remove('open'); $('jobSearch').setAttribute('aria-expanded','false'); renderJobOptions(); $('cancelEditBtn').classList.add('hidden');
   }
   function startEdit(id) {
     const e=state.entries.find(r=>String(r.id)===String(id)&&r.user_id===state.user.id); if(!e)return;
-    $('entryId').value=e.id; $('jobSearch').value=''; $('jobSelect').value=e.job_id; renderJobOptions(e.job_id); $('jobSearch').value=jobLabel(e._job||{}); $('jobPickerList').classList.add('hidden'); $('jobPickerList').classList.remove('open'); $('jobSearch').setAttribute('aria-expanded','false'); $('workDate').value=e.work_date; $('hours').value=e.hours; document.querySelectorAll('[data-hours]').forEach(b=>b.classList.toggle('active',b.dataset.hours===String(e.hours))); $('description').value=e.description||'';
+    $('entryId').value=e.id; $('jobSearch').value=''; $('jobSelect').value=e.job_id; renderJobOptions(e.job_id); $('jobSearch').value=jobLabel(e._job||{}); $('jobPickerList').classList.add('hidden'); $('jobPickerList').classList.remove('open'); $('jobSearch').setAttribute('aria-expanded','false'); $('workDate').value=e.work_date; setDuration('entry',Math.round(Number(e.hours)*60),true); $('description').value=e.description||'';
     $('entryFormTitle').textContent='Edit allocation'; $('saveEntryBtn').textContent='Save changes'; $('cancelEditBtn').classList.remove('hidden'); goPage('log'); window.scrollTo({top:0,behavior:'smooth'});
   }
   async function deleteEntry(id) {
@@ -1442,9 +1520,9 @@
   async function savePerson(event){event.preventDefault();hideNotice('peopleNotice');const id=$('personId').value,payload={full_name:$('personName').value.trim(),linked_user_id:$('personLinkedUser').value||null};if(!payload.full_name){showNotice('peopleNotice','Enter a full name.','error');return;}try{const result=id?await sb.from('people').update(payload).eq('id',id):await sb.from('people').insert({...payload,active:true});if(result.error)throw result.error;resetPersonForm();await loadPeople();showNotice('peopleNotice',id?'Person updated.':'Person added.','success');}catch(e){showNotice('peopleNotice',friendlyError(e),'error');}}
   async function togglePerson(id,active){const {error}=await sb.from('people').update({active:!active}).eq('id',id);if(error)throw error;await loadPeople();showNotice('peopleNotice',active?'Person deactivated.':'Person reactivated.','success');}
   async function loadPersonEntries(personId){state.selectedPersonId=personId;$('personEntryPerson').value=personId;const {data,error}=await sb.from('time_entries').select('id,person_id,user_id,job_id,work_date,hours,description').eq('person_id',personId).order('work_date',{ascending:false}).limit(300);if(error)throw error;const entries=data||[];const jobMap=new Map(state.jobs.map(j=>[String(j.id),j]));$('personEntriesList').innerHTML=entries.length?`<h3 class="panel-title" style="margin-top:22px">Recent allocations · ${esc(state.people.find(p=>String(p.id)===String(personId))?.full_name||'')}</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Job</th><th>Hours</th><th>Notes</th><th>Actions</th></tr></thead><tbody>${entries.map(e=>`<tr><td>${esc(fmtDate(e.work_date))}</td><td>${esc(jobLabel(jobMap.get(String(e.job_id))||{}))}</td><td>${esc(fmtHours(e.hours))}</td><td>${esc(e.description||'')}</td><td><button type="button" class="secondary-btn edit-person-entry" data-id="${esc(e.id)}" data-person="${esc(personId)}">Edit</button> <button type="button" class="secondary-btn delete-person-entry" data-id="${esc(e.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted" style="margin-top:18px">No allocations recorded for this person yet.</p>';}
-  function resetPersonEntryForm(){ $('personEntryForm').reset();$('personEntryId').value='';$('personEntryDate').value=today();$('savePersonEntryBtn').textContent='Allocate hours';$('cancelPersonEntryBtn').classList.add('hidden');if(state.selectedPersonId)$('personEntryPerson').value=state.selectedPersonId; }
+  function resetPersonEntryForm(){ $('personEntryForm').reset();setDuration('personEntry',0,true);$('personEntryId').value='';$('personEntryDate').value=today();$('savePersonEntryBtn').textContent='Allocate hours';$('cancelPersonEntryBtn').classList.add('hidden');if(state.selectedPersonId)$('personEntryPerson').value=state.selectedPersonId; }
   async function savePersonEntry(event){event.preventDefault();hideNotice('personEntryNotice');const id=$('personEntryId').value,payload={person_id:$('personEntryPerson').value,job_id:$('personEntryJob').value,work_date:$('personEntryDate').value,hours:Number($('personEntryHours').value),description:$('personEntryDescription').value.trim()||null};if(!payload.person_id||!payload.job_id||!payload.work_date||!Number.isFinite(payload.hours)||payload.hours<=0||payload.hours>24){showNotice('personEntryNotice','Choose a person, job, date and valid hours (0.25–24).','error');return;}try{const result=id?await sb.from('time_entries').update(payload).eq('id',id):await sb.from('time_entries').insert(payload);if(result.error)throw result.error;resetPersonEntryForm();await loadPersonEntries(payload.person_id);await loadEntries();showNotice('personEntryNotice',id?'Allocation updated.':'Hours allocated.','success');}catch(e){showNotice('personEntryNotice',friendlyError(e),'error');}}
-  async function editPersonEntry(id,personId){const {data,error}=await sb.from('time_entries').select('id,person_id,job_id,work_date,hours,description').eq('id',id).single();if(error)throw error;$('personEntryId').value=data.id;$('personEntryPerson').value=data.person_id;$('personEntryJob').value=data.job_id;$('personEntryDate').value=data.work_date;$('personEntryHours').value=data.hours;$('personEntryDescription').value=data.description||'';$('savePersonEntryBtn').textContent='Save changes';$('cancelPersonEntryBtn').classList.remove('hidden');state.selectedPersonId=personId;}
+  async function editPersonEntry(id,personId){const {data,error}=await sb.from('time_entries').select('id,person_id,job_id,work_date,hours,description').eq('id',id).single();if(error)throw error;$('personEntryId').value=data.id;$('personEntryPerson').value=data.person_id;$('personEntryJob').value=data.job_id;$('personEntryDate').value=data.work_date;setDuration('personEntry',Math.round(Number(data.hours)*60),true);$('personEntryDescription').value=data.description||'';$('savePersonEntryBtn').textContent='Save changes';$('cancelPersonEntryBtn').classList.remove('hidden');state.selectedPersonId=personId;}
   async function deletePersonEntry(id){if(!confirm('Delete this allocation? This cannot be undone.'))return;const {error}=await sb.from('time_entries').delete().eq('id',id);if(error)throw error;await loadPersonEntries(state.selectedPersonId);await loadEntries();showNotice('personEntryNotice','Allocation deleted.','success');}
   async function loadAuditLog(){
     hideNotice('auditNotice');
@@ -1665,8 +1743,8 @@
   $('jobPickerList').addEventListener('click',e=>{const option=e.target.closest('[data-job-id]');if(option)chooseJob(option.dataset.jobId);});
   $('jobSearch').addEventListener('keydown',e=>{if(e.key==='Escape'){closeJobPicker();$('jobSearch').blur();}if(e.key==='Enter'&&!$('jobPickerList').classList.contains('hidden')){const first=$('jobPickerList').querySelector('[data-job-id]');if(first){e.preventDefault();chooseJob(first.dataset.jobId);}}});
   document.addEventListener('click',e=>{if(!e.target.closest('.job-picker'))closeJobPicker();});
-  document.querySelectorAll('[data-hours]').forEach(btn=>btn.addEventListener('click',()=>{$('hours').value=btn.dataset.hours;document.querySelectorAll('[data-hours]').forEach(b=>b.classList.toggle('active',b===btn));}));
-  $('hours').addEventListener('input',()=>document.querySelectorAll('[data-hours]').forEach(b=>b.classList.toggle('active',b.dataset.hours===$('hours').value)));
+  wireDurationControl('entry');
+  wireDurationControl('personEntry');
   $('clearEntryFilters').addEventListener('click',()=>{$('entriesFrom').value='';$('entriesTo').value='';markDatePreset('entries','all');renderEntriesTable();});
   $('calendarPrev').addEventListener('click',()=>{state.calendarMonth=new Date(state.calendarMonth.getFullYear(),state.calendarMonth.getMonth()-1,1);renderCalendar();});
   $('calendarNext').addEventListener('click',()=>{state.calendarMonth=new Date(state.calendarMonth.getFullYear(),state.calendarMonth.getMonth()+1,1);renderCalendar();});
