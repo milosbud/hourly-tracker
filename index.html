@@ -704,7 +704,7 @@
                 </div></div>
                 <div class="field full"><label for="description">Notes <span class="muted" style="font-weight:500">(optional)</span></label><input id="description" maxlength="500" placeholder="Optional details about the work"></div>
               </div>
-              <div class="form-actions"><button class="secondary-btn hidden" type="button" id="cancelEditBtn">Cancel edit</button><button class="primary-btn" type="submit" id="saveEntryBtn">My Hours</button></div>
+              <div class="form-actions"><button class="secondary-btn hidden" type="button" id="cancelEditBtn">Cancel edit</button><button class="primary-btn" type="submit" id="saveEntryBtn">Allocate hours</button></div>
             </form>
           </section>
         </div>
@@ -839,7 +839,7 @@
               </div></div>
               <div class="field full"><label for="personEntryDescription">Notes (optional)</label><input id="personEntryDescription" maxlength="500" placeholder="Optional details about the work"></div>
             </div>
-            <div class="form-actions"><button type="button" class="secondary-btn hidden" id="cancelPersonEntryBtn">Cancel edit</button><button type="submit" class="primary-btn" id="savePersonEntryBtn">My Hours</button></div>
+            <div class="form-actions"><button type="button" class="secondary-btn hidden" id="cancelPersonEntryBtn">Cancel edit</button><button type="submit" class="primary-btn" id="savePersonEntryBtn">Allocate hours</button></div>
           </form>
           <div id="personEntriesList"></div>
         </section>
@@ -901,7 +901,7 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id);
   let passwordRecoveryMode = false;
-  const state = { user:null, profile:null, isAdmin:false, jobs:[], entries:[], reportRows:[], previousReportRows:[], techChart:null, jobChart:null, weekChart:null, mixChart:null, trendChart:null, calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected:null, reportCalendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), reportCalendarSelected:null, jobEditingId:null, jobDetailId:null, jobDetailRows:[], jobDetailLoading:false, jobStats:{}, jobTechnicians:[], people:[], selectedPersonId:null, editingPersonId:null, personEntries:[], auditRows:[], auditActors:new Map(), auditPeople:new Map(), dashboardRows:[], dashboardJobChart:null, dashboardPersonChart:null };
+  const state = { user:null, profile:null, currentPerson:null, isAdmin:false, jobs:[] , entries:[], reportRows:[], previousReportRows:[], techChart:null, jobChart:null, weekChart:null, mixChart:null, trendChart:null, calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected:null, reportCalendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), reportCalendarSelected:null, jobEditingId:null, jobDetailId:null, jobDetailRows:[], jobDetailLoading:false, jobStats:{}, jobTechnicians:[], people:[], selectedPersonId:null, editingPersonId:null, personEntries:[], auditRows:[], auditActors:new Map(), auditPeople:new Map(), dashboardRows:[], dashboardJobChart:null, dashboardPersonChart:null };
   const pageMeta = {
     dashboard:['MANAGEMENT','Labour Overview','A clear snapshot of recorded hours, team activity and active jobs.'],
     log:['MY WORK','My Hours','Choose the job, date and hours. That’s it.'],
@@ -949,6 +949,17 @@
     $('welcomeGreeting').textContent=`WELCOME BACK, ${firstName.toUpperCase()}!`;
     $('welcomeGreeting').classList.remove('hidden');
     document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!state.isAdmin));
+  }
+
+  async function loadCurrentPerson() {
+    state.currentPerson = null;
+    const {data,error}=await sb.from('people')
+      .select('id,full_name,linked_user_id,company_id,active')
+      .eq('linked_user_id',state.user.id)
+      .eq('active',true)
+      .maybeSingle();
+    if(error) throw error;
+    state.currentPerson = data || null;
   }
 
   function renderJobOptions(includeJobId='') {
@@ -1290,9 +1301,29 @@
 
   async function saveEntry(event) {
     event.preventDefault(); hideNotice('entryNotice');
-    const id=$('entryId').value, payload={job_id:$('jobSelect').value,work_date:$('workDate').value,hours:Number($('hours').value),description:$('description').value.trim()||null};
+    const id=$('entryId').value;
+    const payload={job_id:$('jobSelect').value,work_date:$('workDate').value,hours:Number($('hours').value),description:$('description').value.trim()||null};
     if(!payload.job_id){showNotice('entryNotice','Please choose a job before saving.','error');return;}
     if(!payload.work_date||!Number.isFinite(payload.hours)||payload.hours<=0||payload.hours>24){showNotice('entryNotice','Enter a valid work date and hours between 0.25 and 24.','error');return;}
+
+    // The database trigger uses person_id to derive and validate the company.
+    // For a new self-entry, use the active person linked to this login.
+    if(!id) {
+      if(!state.currentPerson?.id) {
+        showNotice('entryNotice','There is no active person record linked to this login. Ask a Company Admin to check your People record and account link.','error');
+        return;
+      }
+      payload.person_id=state.currentPerson.id;
+    } else {
+      // Keep the existing owner when editing; never let the form reassign an entry.
+      const existing=state.entries.find(r=>String(r.id)===String(id)&&r.user_id===state.user.id);
+      if(!existing?.person_id) {
+        showNotice('entryNotice','Could not verify the person record for this allocation. Refresh your hours and try again.','error');
+        return;
+      }
+      payload.person_id=existing.person_id;
+    }
+
     $('saveEntryBtn').disabled=true; $('saveEntryBtn').textContent='Saving...';
     try {
       let result;
@@ -1639,11 +1670,11 @@
     $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
     workspaceLoadPromise = (async () => {
       try {
-        await loadProfile(); await loadJobs(); await loadEntries(); setTodayDefaults(); markDatePreset('report','custom'); markDatePreset('entries','all'); goPage(state.isAdmin?'dashboard':'log');
+        await loadProfile(); await loadCurrentPerson(); await loadJobs(); await loadEntries(); setTodayDefaults(); markDatePreset('report','custom'); markDatePreset('entries','all'); goPage(state.isAdmin?'dashboard':'log');
       } catch(e) {
         console.error('Unable to load HVAC Hours Tracker workspace:', e);
         // Clear the local user state so a failed workspace load can be retried.
-        state.user=null; state.profile=null; state.isAdmin=false;
+        state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false;
         $('appView').classList.add('hidden');$('loginView').classList.remove('hidden');
         showNotice('loginNotice',`Signed in, but the workspace could not load: ${friendlyError(e)}`,'error');
       }
@@ -1653,7 +1684,7 @@
   }
   function showPasswordResetScreen() {
     passwordRecoveryMode = true;
-    state.user=null; state.profile=null; state.isAdmin=false;
+    state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false;
     $('appView').classList.add('hidden');
     $('loginView').classList.remove('hidden');
     $('loginForm').classList.add('hidden');
@@ -1676,7 +1707,7 @@
     $('confirmNewPassword').value='';
     if (message) showNotice('loginNotice',message,type);
   }
-  async function signOut() { await sb.auth.signOut();state.user=null;state.profile=null;state.isAdmin=false;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden'); }
+  async function signOut() { await sb.auth.signOut();state.user=null;state.profile=null;state.currentPerson=null;state.isAdmin=false;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden'); }
   $('forgotPasswordBtn').addEventListener('click',async()=>{
     hideNotice('loginNotice');
     const email=$('email').value.trim();
@@ -1707,7 +1738,7 @@
       const {error}=await sb.auth.updateUser({password});
       if(error) throw error;
       await sb.auth.signOut();
-      state.user=null; state.profile=null; state.isAdmin=false;
+      state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false;
       if(window.history?.replaceState) window.history.replaceState({},document.title,`${window.location.pathname}${window.location.search}`);
       showLoginScreen('Your password has been updated. You can now sign in with your new password.','success');
     } catch(err) {
@@ -1908,7 +1939,7 @@
     }
     if(event==='SIGNED_OUT') {
       if(!passwordRecoveryMode) {
-        state.user=null; state.profile=null; state.isAdmin=false;
+        state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false;
         $('appView').classList.add('hidden');
       }
       return;
