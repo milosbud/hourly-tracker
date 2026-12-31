@@ -236,6 +236,13 @@
     .company-switcher label{font-size:9px;letter-spacing:.8px;font-weight:850;color:var(--muted)}
     .company-switcher select{min-width:155px;max-width:220px;min-height:36px;padding:7px 28px 7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:12px;font-weight:800}
     @media(max-width:760px){.company-switcher{min-width:120px}.company-switcher select{min-width:120px;max-width:165px;font-size:11px}.top-actions{gap:7px}}
+    .workspace-loading{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--text)}
+    .workspace-loading-card{display:flex;flex-direction:column;align-items:center;gap:13px;min-width:220px;padding:25px 30px;border:1px solid var(--border);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);text-align:center}
+    .workspace-loading-mark{width:42px;height:42px;border:3px solid var(--border);border-top-color:var(--blue);border-right-color:var(--teal);border-radius:50%;animation:workspace-spin .85s linear infinite}
+    .workspace-loading-title{font-size:14px;font-weight:800;letter-spacing:-.2px}
+    .workspace-loading-note{font-size:11px;color:var(--muted)}
+    @keyframes workspace-spin{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.workspace-loading-mark{animation-duration:2.5s}}
     .hidden{display:none!important}
     .logout-btn{padding:5px 8px;font-size:10px;min-height:28px;border-radius:8px;gap:5px}
     .user-chip{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:7px 10px 7px 7px}
@@ -613,6 +620,14 @@
       </form>
       <button id="cancelPasswordResetBtn" type="button" class="secondary-btn hidden" style="width:100%;margin-top:10px">Back to sign in</button>
       <div class="login-footer"><span class="login-footer-dot"></span><span>Secure team access for field and office staff</span></div>
+    </div>
+  </div>
+
+  <div id="workspaceLoading" class="workspace-loading hidden" role="status" aria-live="polite" aria-label="Loading your workspace">
+    <div class="workspace-loading-card">
+      <div class="workspace-loading-mark" aria-hidden="true"></div>
+      <div class="workspace-loading-title">Getting your workspace ready</div>
+      <div class="workspace-loading-note">Loading your company and last screen…</div>
     </div>
   </div>
 
@@ -1755,18 +1770,18 @@
     workspaceLoadingUserId=user.id;
     // Keep the workspace hidden until the saved company and page have been
     // restored, preventing a flash of the default TG Overview on refresh.
-    $('loginView').classList.add('hidden');$('appView').classList.add('hidden');
+    $('loginView').classList.add('hidden');$('appView').classList.add('hidden');$('workspaceLoading').classList.remove('hidden');
     workspaceLoadPromise = (async () => {
       try {
         await loadProfile(); await loadCompanyAccess(); await loadCurrentPerson(); await loadJobs(); await loadEntries(); setTodayDefaults(); markDatePreset('report','custom'); markDatePreset('entries','all');
         let savedPage=null; try { savedPage=localStorage.getItem(`labour-insights-page-${state.user.id}`); } catch (_) {}
         goPage(savedPage|| (state.isAdmin?'dashboard':'log'));
-        $('appView').classList.remove('hidden');
+        $('appView').classList.remove('hidden');$('workspaceLoading').classList.add('hidden');
       } catch(e) {
         console.error('Unable to load HVAC Hours Tracker workspace:', e);
         // Clear the local user state so a failed workspace load can be retried.
         state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false; state.isSuperAdmin=false; state.companies=[]; state.memberships=[]; state.activeCompanyId=null;
-        $('appView').classList.add('hidden');$('loginView').classList.remove('hidden');
+        $('appView').classList.add('hidden');$('workspaceLoading').classList.add('hidden');$('loginView').classList.remove('hidden');
         showNotice('loginNotice',`Signed in, but the workspace could not load: ${friendlyError(e)}`,'error');
       }
     })();
@@ -1776,7 +1791,7 @@
   function showPasswordResetScreen() {
     passwordRecoveryMode = true;
     state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false; state.isSuperAdmin=false; state.companies=[]; state.memberships=[]; state.activeCompanyId=null;
-    $('appView').classList.add('hidden');
+    $('appView').classList.add('hidden');$('workspaceLoading').classList.add('hidden');
     $('loginView').classList.remove('hidden');
     $('loginForm').classList.add('hidden');
     $('forgotPasswordBtn').classList.add('hidden');
@@ -2032,7 +2047,7 @@
     if(event==='SIGNED_OUT') {
       if(!passwordRecoveryMode) {
         state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false; state.isSuperAdmin=false; state.companies=[]; state.memberships=[]; state.activeCompanyId=null;
-        $('appView').classList.add('hidden');
+        $('appView').classList.add('hidden');$('workspaceLoading').classList.add('hidden');
       }
       return;
     }
