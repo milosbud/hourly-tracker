@@ -1035,7 +1035,7 @@
       // It will safely fall back to My Hours if the user lacks
       // permission for that screen in the newly selected company.
       goPage(currentPage);
-      showToast(`Switched to ${state.companies.find(c=>String(c.id)===String(companyId))?.name||'company'}.`,'success');
+      // Company selection is already visible in the company selector; avoid a toast that can cover mobile navigation.
     } catch(e) {
       showNotice('entryNotice',friendlyError(e),'error');
       console.error('Unable to switch company context:',e);
