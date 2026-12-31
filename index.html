@@ -1753,12 +1753,15 @@
     if (workspaceLoadPromise && workspaceLoadingUserId === user.id) return workspaceLoadPromise;
     state.user=user;
     workspaceLoadingUserId=user.id;
-    $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
+    // Keep the workspace hidden until the saved company and page have been
+    // restored, preventing a flash of the default TG Overview on refresh.
+    $('loginView').classList.add('hidden');$('appView').classList.add('hidden');
     workspaceLoadPromise = (async () => {
       try {
         await loadProfile(); await loadCompanyAccess(); await loadCurrentPerson(); await loadJobs(); await loadEntries(); setTodayDefaults(); markDatePreset('report','custom'); markDatePreset('entries','all');
         let savedPage=null; try { savedPage=localStorage.getItem(`labour-insights-page-${state.user.id}`); } catch (_) {}
         goPage(savedPage|| (state.isAdmin?'dashboard':'log'));
+        $('appView').classList.remove('hidden');
       } catch(e) {
         console.error('Unable to load HVAC Hours Tracker workspace:', e);
         // Clear the local user state so a failed workspace load can be retried.
