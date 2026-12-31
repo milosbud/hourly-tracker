@@ -1004,6 +1004,8 @@
     // Keep the user's current screen when changing company context.
     const currentPage=document.querySelector('.page.active')?.id?.replace('page-','') || (state.isAdmin?'dashboard':'log');
     state.activeCompanyId=companyId;
+    // Persist the company immediately so a browser refresh restores this selection.
+    try { if(state.user?.id) localStorage.setItem(`labour-insights-company-${state.user.id}`,String(companyId)); } catch (_) {}
     applyCompanyRole();
     state.currentPerson=null;state.jobs=[];state.entries=[];state.people=[];state.personEntries=[];state.auditRows=[];state.dashboardRows=[];state.reportRows=[];state.previousReportRows=[];state.jobStats={};state.jobDetailId=null;state.jobDetailRows=[];state.selectedPersonId=null;
     resetEntryForm();
