@@ -982,10 +982,15 @@
     state.companies=(companies||[]).filter(c=>state.isSuperAdmin||memberCompanyIds.has(String(c.id)));
     if(!state.companies.length) throw new Error('No active company access is assigned to this login. Ask a Platform Super Admin to review your company access.');
 
+    // Restore the last company used by this login after a browser refresh.
+    if(!state.activeCompanyId) {
+      try { state.activeCompanyId=localStorage.getItem(`labour-insights-company-${state.user.id}`); } catch (_) {}
+    }
     if(!state.companies.some(c=>String(c.id)===String(state.activeCompanyId))) {
       const tg=state.companies.find(c=>c.slug==='tg-ventilation');
       state.activeCompanyId=(tg||state.companies[0]).id;
     }
+    try { localStorage.setItem(`labour-insights-company-${state.user.id}`,String(state.activeCompanyId)); } catch (_) {}
     const selector=$('companySelector');
     selector.innerHTML=state.companies.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
     selector.value=String(state.activeCompanyId);
@@ -1266,6 +1271,8 @@
     document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
     $(`page-${page}`).classList.add('active');
     document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('active',el.dataset.page===page));
+    // Remember the last screen per login so refresh restores the same workspace view.
+    if(state.user?.id) { try { localStorage.setItem(`labour-insights-page-${state.user.id}`,page); } catch (_) {} }
     $('pageEyebrow').textContent=pageMeta[page][0]; $('pageTitle').textContent=pageMeta[page][1]; $('pageSubtitle').textContent=pageMeta[page][2];
     if(page==='dashboard') loadDashboard().catch(e=>showNotice('dashboardNotice',friendlyError(e),'error'));
     if(page==='reports') { markDatePreset('report',(!$('reportFrom').value&&!$('reportTo').value)?'all':'custom'); loadReport().catch(e=>showNotice('reportNotice',friendlyError(e),'error')); }
@@ -1747,7 +1754,9 @@
     $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
     workspaceLoadPromise = (async () => {
       try {
-        await loadProfile(); await loadCompanyAccess(); await loadCurrentPerson(); await loadJobs(); await loadEntries(); setTodayDefaults(); markDatePreset('report','custom'); markDatePreset('entries','all'); goPage(state.isAdmin?'dashboard':'log');
+        await loadProfile(); await loadCompanyAccess(); await loadCurrentPerson(); await loadJobs(); await loadEntries(); setTodayDefaults(); markDatePreset('report','custom'); markDatePreset('entries','all');
+        let savedPage=null; try { savedPage=localStorage.getItem(`labour-insights-page-${state.user.id}`); } catch (_) {}
+        goPage(savedPage|| (state.isAdmin?'dashboard':'log'));
       } catch(e) {
         console.error('Unable to load HVAC Hours Tracker workspace:', e);
         // Clear the local user state so a failed workspace load can be retried.
