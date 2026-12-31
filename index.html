@@ -232,6 +232,10 @@
       .dashboard-action{padding:9px;font-size:11px}
     }
 
+    .company-switcher{display:flex;flex-direction:column;gap:3px;min-width:155px;padding:0 2px}
+    .company-switcher label{font-size:9px;letter-spacing:.8px;font-weight:850;color:var(--muted)}
+    .company-switcher select{min-width:155px;max-width:220px;min-height:36px;padding:7px 28px 7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-size:12px;font-weight:800}
+    @media(max-width:760px){.company-switcher{min-width:120px}.company-switcher select{min-width:120px;max-width:165px;font-size:11px}.top-actions{gap:7px}}
     .hidden{display:none!important}
     .logout-btn{padding:5px 8px;font-size:10px;min-height:28px;border-radius:8px;gap:5px}
     .user-chip{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:7px 10px 7px 7px}
@@ -630,6 +634,10 @@
       <header class="topbar">
         <div><div class="welcome-greeting hidden" id="welcomeGreeting"></div><div class="eyebrow" id="pageEyebrow">FIELD WORKSPACE</div><h1 id="pageTitle">Allocate hours</h1><p class="subtitle" id="pageSubtitle">Choose the job, date and hours. That’s it.</p></div>
         <div class="top-actions">
+          <div class="company-switcher hidden" id="companySwitcher">
+            <label for="companySelector">COMPANY</label>
+            <select id="companySelector" aria-label="Select company"></select>
+          </div>
           <button class="appearance-toggle" id="themeToggleBtn" type="button" aria-label="Switch to dark mode" title="System appearance · currently light. Click to switch to dark mode">
             <span class="appearance-icon" id="themeIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></span>
           </button>
@@ -901,7 +909,7 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const $ = id => document.getElementById(id);
   let passwordRecoveryMode = false;
-  const state = { user:null, profile:null, currentPerson:null, isAdmin:false, jobs:[] , entries:[], reportRows:[], previousReportRows:[], techChart:null, jobChart:null, weekChart:null, mixChart:null, trendChart:null, calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected:null, reportCalendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), reportCalendarSelected:null, jobEditingId:null, jobDetailId:null, jobDetailRows:[], jobDetailLoading:false, jobStats:{}, jobTechnicians:[], people:[], selectedPersonId:null, editingPersonId:null, personEntries:[], auditRows:[], auditActors:new Map(), auditPeople:new Map(), dashboardRows:[], dashboardJobChart:null, dashboardPersonChart:null };
+  const state = { user:null, profile:null, currentPerson:null, isAdmin:false, isSuperAdmin:false, companies:[], memberships:[], activeCompanyId:null, jobs:[] , entries:[], reportRows:[], previousReportRows:[], techChart:null, jobChart:null, weekChart:null, mixChart:null, trendChart:null, calendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), calendarSelected:null, reportCalendarMonth:new Date(new Date().getFullYear(),new Date().getMonth(),1), reportCalendarSelected:null, jobEditingId:null, jobDetailId:null, jobDetailRows:[], jobDetailLoading:false, jobStats:{}, jobTechnicians:[], people:[], selectedPersonId:null, editingPersonId:null, personEntries:[], auditRows:[], auditActors:new Map(), auditPeople:new Map(), dashboardRows:[], dashboardJobChart:null, dashboardPersonChart:null };
   const pageMeta = {
     dashboard:['MANAGEMENT','Labour Overview','A clear snapshot of recorded hours, team activity and active jobs.'],
     log:['MY WORK','My Hours','Choose the job, date and hours. That’s it.'],
@@ -933,22 +941,78 @@
   };
 
   async function loadProfile() {
-    const {data,error}=await sb.from('profiles').select('id,is_admin,full_name').eq('id',state.user.id).single();
+    const {data,error}=await sb.from('profiles').select('id,full_name').eq('id',state.user.id).single();
     if(error) throw error;
-    state.profile=data; state.isAdmin=!!data.is_admin;
+    state.profile=data;
     const accountName=data.full_name || state.user.email || 'Team member';
-    const accountRole=state.isAdmin?'Administrator':'Technician';
     $('userName').textContent=accountName;
     $('userAvatar').textContent=initials(accountName);
-    $('userRole').textContent=accountRole;
     $('profileAccountName').textContent=accountName;
     $('profileAccountEmail').textContent=state.user.email || '';
-    $('profileRolePill').textContent=accountRole;
     const displayName=(data.full_name||state.user.email||'Team member').trim();
     const firstName=displayName.split(/\s+/)[0];
     $('welcomeGreeting').textContent=`WELCOME BACK, ${firstName.toUpperCase()}!`;
     $('welcomeGreeting').classList.remove('hidden');
+  }
+
+  function applyCompanyRole() {
+    const membership=state.memberships.find(m=>String(m.company_id)===String(state.activeCompanyId));
+    state.isAdmin=!!state.isSuperAdmin || membership?.role==='company_admin';
+    const roleLabel=state.isSuperAdmin?'Platform Super Admin':(membership?.role==='company_admin'?'Company Admin':'Technician');
+    $('userRole').textContent=roleLabel;
+    $('profileRolePill').textContent=roleLabel;
     document.querySelectorAll('.admin-only').forEach(el=>el.classList.toggle('hidden',!state.isAdmin));
+  }
+
+  async function loadCompanyAccess() {
+    const {data:platformRoles,error:roleError}=await sb.from('platform_roles')
+      .select('role').eq('user_id',state.user.id);
+    if(roleError) throw roleError;
+    state.isSuperAdmin=(platformRoles||[]).some(r=>r.role==='super_admin');
+
+    const {data:memberships,error:membershipError}=await sb.from('company_memberships')
+      .select('company_id,user_id,role,active').eq('user_id',state.user.id).eq('active',true);
+    if(membershipError) throw membershipError;
+    state.memberships=memberships||[];
+
+    const {data:companies,error:companyError}=await sb.from('companies')
+      .select('id,name,slug,active').eq('active',true).order('name');
+    if(companyError) throw companyError;
+    const memberCompanyIds=new Set(state.memberships.map(m=>String(m.company_id)));
+    state.companies=(companies||[]).filter(c=>state.isSuperAdmin||memberCompanyIds.has(String(c.id)));
+    if(!state.companies.length) throw new Error('No active company access is assigned to this login. Ask a Platform Super Admin to review your company access.');
+
+    if(!state.companies.some(c=>String(c.id)===String(state.activeCompanyId))) {
+      const tg=state.companies.find(c=>c.slug==='tg-ventilation');
+      state.activeCompanyId=(tg||state.companies[0]).id;
+    }
+    const selector=$('companySelector');
+    selector.innerHTML=state.companies.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+    selector.value=String(state.activeCompanyId);
+    $('companySwitcher').classList.toggle('hidden',state.companies.length<2);
+    applyCompanyRole();
+  }
+
+  async function switchCompany(companyId) {
+    if(!state.companies.some(c=>String(c.id)===String(companyId))) return;
+    if(String(companyId)===String(state.activeCompanyId)) return;
+    state.activeCompanyId=companyId;
+    applyCompanyRole();
+    state.currentPerson=null;state.jobs=[];state.entries=[];state.people=[];state.personEntries=[];state.auditRows=[];state.dashboardRows=[];state.reportRows=[];state.previousReportRows=[];state.jobStats={};state.jobDetailId=null;state.jobDetailRows=[];state.selectedPersonId=null;
+    resetEntryForm();
+    resetPersonEntryForm();
+    $('personEntriesList').innerHTML='';
+    $('companySelector').value=String(companyId);
+    try {
+      await loadCurrentPerson();
+      await loadJobs();
+      await loadEntries();
+      goPage(state.isAdmin?'dashboard':'log');
+      showToast(`Switched to ${state.companies.find(c=>String(c.id)===String(companyId))?.name||'company'}.`,'success');
+    } catch(e) {
+      showNotice('entryNotice',friendlyError(e),'error');
+      console.error('Unable to switch company context:',e);
+    }
   }
 
   async function loadCurrentPerson() {
@@ -956,6 +1020,7 @@
     const {data,error}=await sb.from('people')
       .select('id,full_name,linked_user_id,company_id,active')
       .eq('linked_user_id',state.user.id)
+      .eq('company_id',state.activeCompanyId)
       .eq('active',true)
       .maybeSingle();
     if(error) throw error;
@@ -1032,14 +1097,14 @@
   }
   async function loadJobs() {
     let data,error;
-    ({data,error}=await sb.from('jobs').select('*').order('job_code'));
+    ({data,error}=await sb.from('jobs').select('*').eq('company_id',state.activeCompanyId).order('job_code'));
     if(error && /column|working_for|quoted|po_number|site_address|notes/i.test(error.message||'')) {
-      ({data,error}=await sb.from('jobs').select('id,job_code,job_name,active').order('job_code'));
+      ({data,error}=await sb.from('jobs').select('id,job_code,job_name,active').eq('company_id',state.activeCompanyId).order('job_code'));
     }
     if(error) throw error;
     state.jobs=data||[];
     state.jobStats={};
-    const {data:allocationStats,error:statsError}=await sb.from('time_entries').select('job_id,hours,user_id').limit(5000);
+    const {data:allocationStats,error:statsError}=await sb.from('time_entries').select('job_id,hours,user_id').eq('company_id',state.activeCompanyId).limit(5000);
     if(statsError) console.warn('Unable to load job allocation summaries:',statsError.message||statsError);
     const techIds=[...new Set((allocationStats||[]).map(row=>row.user_id).filter(Boolean).map(String))];
     const techNames=new Map();
@@ -1057,13 +1122,13 @@
   async function showJobDetails(id) {
     if(String(state.jobDetailId)===String(id)){state.jobDetailId=null;state.jobDetailRows=[];state.jobDetailLoading=false;renderJobDirectory();return;}
     state.jobDetailId=id;state.jobDetailRows=[];state.jobDetailLoading=true;renderJobDirectory();
-    const {data,error}=await sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').eq('job_id',id).order('work_date',{ascending:false}).limit(500);
+    const {data,error}=await sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').eq('company_id',state.activeCompanyId).eq('job_id',id).order('work_date',{ascending:false}).limit(500);
     if(error){state.jobDetailLoading=false;showNotice('jobNotice',friendlyError(error),'error');renderJobDirectory();return;}
     state.jobDetailRows=data||[];await attachLabels(state.jobDetailRows);state.jobDetailLoading=false;renderJobDirectory();
   }
 
   async function loadEntries() {
-    let q=sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').order('work_date',{ascending:false}).limit(500);
+    let q=sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').eq('company_id',state.activeCompanyId).order('work_date',{ascending:false}).limit(500);
     if(!state.isAdmin) q=q.eq('user_id',state.user.id);
     const {data,error}=await q;
     if(error) throw error;
@@ -1077,9 +1142,9 @@
     const personIds=[...new Set(rows.map(r=>r.person_id).filter(Boolean))];
     const userIds=[...new Set(rows.map(r=>r.user_id).filter(Boolean))];
     const jobMap=new Map(state.jobs.map(j=>[String(j.id),j]));
-    if(jobIds.length && !state.jobs.length) { const {data}=await sb.from('jobs').select('id,job_code,job_name,active').in('id',jobIds); (data||[]).forEach(j=>jobMap.set(String(j.id),j)); }
+    if(jobIds.length && !state.jobs.length) { const {data}=await sb.from('jobs').select('id,job_code,job_name,active').eq('company_id',state.activeCompanyId).in('id',jobIds); (data||[]).forEach(j=>jobMap.set(String(j.id),j)); }
     const peopleMap=new Map();
-    if(personIds.length){const {data,error}=await sb.from('people').select('id,full_name').in('id',personIds);if(!error)(data||[]).forEach(p=>peopleMap.set(String(p.id),p.full_name));}
+    if(personIds.length){const {data,error}=await sb.from('people').select('id,full_name').eq('company_id',state.activeCompanyId).in('id',personIds);if(!error)(data||[]).forEach(p=>peopleMap.set(String(p.id),p.full_name));}
     const profileMap=new Map();
     if(state.isAdmin && userIds.length){const {data,error}=await sb.from('profiles').select('id,full_name').in('id',userIds);if(!error)(data||[]).forEach(p=>profileMap.set(String(p.id),p.full_name));}
     rows.forEach(r=>{r._job=jobMap.get(String(r.job_id))||{};r._tech=peopleMap.get(String(r.person_id))||profileMap.get(String(r.user_id))||(r.user_id===state.user.id?(state.profile?.full_name||state.user.email):`User ${String(r.user_id||'').slice(0,8)}`);});
@@ -1327,7 +1392,7 @@
     $('saveEntryBtn').disabled=true; $('saveEntryBtn').textContent='Saving...';
     try {
       let result;
-      if(id) result=await sb.from('time_entries').update(payload).eq('id',id).eq('user_id',state.user.id);
+      if(id) result=await sb.from('time_entries').update(payload).eq('company_id',state.activeCompanyId).eq('id',id).eq('user_id',state.user.id);
       else result=await sb.from('time_entries').insert({...payload,user_id:state.user.id});
       if(result.error) throw result.error;
       resetEntryForm(); showNotice('entryNotice',id?'Allocation updated.':'Hours allocated successfully.','success');
@@ -1347,7 +1412,7 @@
   async function deleteEntry(id) {
     const e=state.entries.find(r=>String(r.id)===String(id)); if(!e||e.user_id!==state.user.id)return;
     if(!confirm(`Delete the ${e.hours}-hour entry for ${fmtDate(e.work_date)}? This cannot be undone.`))return;
-    const {error}=await sb.from('time_entries').delete().eq('id',id).eq('user_id',state.user.id);
+    const {error}=await sb.from('time_entries').delete().eq('company_id',state.activeCompanyId).eq('id',id).eq('user_id',state.user.id);
     if(error){showNotice('entriesNotice',friendlyError(error),'error');return;}
     await loadEntries(); showNotice('entriesNotice','Allocation deleted.','success');
   }
@@ -1355,7 +1420,7 @@
   async function loadReport() {
     hideNotice('reportNotice');
     const from=$('reportFrom').value||'1900-01-01', to=$('reportTo').value||today();
-    let q=sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').gte('work_date',from).lte('work_date',to).order('work_date',{ascending:false}).limit(5000);
+    let q=sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').eq('company_id',state.activeCompanyId).gte('work_date',from).lte('work_date',to).order('work_date',{ascending:false}).limit(5000);
     const {data,error}=await q;if(error)throw error;
     const rows=data||[]; await attachLabels(rows);
     const techFilter=$('reportTech').value, jobFilter=$('reportJob').value;
@@ -1368,7 +1433,7 @@
       const dayCount=Math.round((endDate-startDate)/86400000)+1;
       const previousTo=new Date(startDate.getTime()-86400000), previousFrom=new Date(previousTo.getTime()-(dayCount-1)*86400000);
       const iso=d=>d.toISOString().slice(0,10);
-      const {data:previousData,error:previousError}=await sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').gte('work_date',iso(previousFrom)).lte('work_date',iso(previousTo)).order('work_date',{ascending:false}).limit(5000);
+      const {data:previousData,error:previousError}=await sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').eq('company_id',state.activeCompanyId).gte('work_date',iso(previousFrom)).lte('work_date',iso(previousTo)).order('work_date',{ascending:false}).limit(5000);
       if(previousError)throw previousError;
       const previousRows=previousData||[];await attachLabels(previousRows);
       state.previousReportRows=previousRows.filter(r=>(!techFilter||String(r.person_id||r.user_id)===String(techFilter))&&(!jobFilter||String(r.job_id)===String(jobFilter)));
@@ -1401,7 +1466,7 @@
     const old=$('reportTech').value, ids=[...new Set(rows.map(r=>r.person_id||r.user_id).filter(Boolean).map(String))];
     const names=new Map();
     const personIds=ids.filter(id=>rows.some(r=>String(r.person_id)===id));
-    if(personIds.length){const {data,error}=await sb.from('people').select('id,full_name').in('id',personIds);if(!error)(data||[]).forEach(p=>names.set(String(p.id),p.full_name));}
+    if(personIds.length){const {data,error}=await sb.from('people').select('id,full_name').eq('company_id',state.activeCompanyId).in('id',personIds);if(!error)(data||[]).forEach(p=>names.set(String(p.id),p.full_name));}
     const userIds=[...new Set(rows.filter(r=>!r.person_id&&r.user_id).map(r=>String(r.user_id)))];
     if(userIds.length){const {data,error}=await sb.from('profiles').select('id,full_name').in('id',userIds);if(!error)(data||[]).forEach(p=>names.set(String(p.id),p.full_name));}
     $('reportTech').innerHTML='<option value="">All technicians</option>'+ids.map(id=>`<option value="${esc(id)}">${esc(names.get(id)||`User ${id.slice(0,8)}`)}</option>`).join('');
@@ -1496,8 +1561,8 @@
     const duplicate=state.jobs.find(j=>String(j.id)!==String(state.jobEditingId||'')&&String(j.job_code||'').trim().toLowerCase()===payload.job_code.toLowerCase());
     if(duplicate){const msg=`Job code ${payload.job_code} is already in use. Please use a unique job number.`;showNotice('jobFormNotice',msg,'error');showNotice('jobNotice',msg,'error');return;}
     let result;
-    if(state.jobEditingId) result=await sb.from('jobs').update(payload).eq('id',state.jobEditingId);
-    else result=await sb.from('jobs').insert({...payload,active:true});
+    if(state.jobEditingId) result=await sb.from('jobs').update(payload).eq('company_id',state.activeCompanyId).eq('id',state.jobEditingId);
+    else result=await sb.from('jobs').insert({...payload,company_id:state.activeCompanyId,active:true});
     if(result.error){let msg=friendlyError(result.error);if(/column|schema cache/i.test(result.error.message||''))msg='The database is missing the new optional job fields. Run the supplied Supabase SQL migration, then try again. Details: '+msg;showNotice('jobFormNotice',msg,'error');showNotice('jobNotice',msg,'error');return;}
     const wasEditing=!!state.jobEditingId;const editedId=state.jobEditingId;resetJobForm();if(wasEditing&&String(state.jobDetailId)===String(editedId)){state.jobDetailId=null;state.jobDetailRows=[];}showNotice('jobNotice',wasEditing?'Job updated successfully.':'Job added successfully.','success');await loadJobs();
   }
@@ -1509,17 +1574,17 @@
       ? `Mark ${job.job_code} — ${job.job_name} as completed? It will no longer appear in technicians’ active job picker. Existing hour entries will be kept.`
       : `Reopen ${job.job_code} — ${job.job_name}? It will become available again in technicians’ active job picker.`;
     if(!window.confirm(detail))return;
-    const {error}=await sb.from('jobs').update({active:!active}).eq('id',id);
+    const {error}=await sb.from('jobs').update({active:!active}).eq('company_id',state.activeCompanyId).eq('id',id);
     if(error){showNotice('jobNotice',friendlyError(error),'error');return;}
     await loadJobs();showNotice('jobNotice',active?'Job marked completed. Existing hours were kept.':'Job reopened and available to technicians.','success');
   }
   async function deleteJob(id) {
     const job=state.jobs.find(j=>String(j.id)===String(id));if(!job)return;
-    const {count,error:countError}=await sb.from('time_entries').select('id',{count:'exact',head:true}).eq('job_id',id);
+    const {count,error:countError}=await sb.from('time_entries').select('id',{count:'exact',head:true}).eq('company_id',state.activeCompanyId).eq('job_id',id);
     if(countError){showNotice('jobNotice',friendlyError(countError),'error');return;}
     if((count||0)>0){const message=`Cannot delete ${job.job_code}: this job has ${count} allocated hour entr${count===1?'y':'ies'}. Its history is protected. Mark the job completed instead.`;showNotice('jobNotice',message,'error');showToast(message,'error');return;}
     if(!window.confirm(`Delete job ${job.job_code} — ${job.job_name}? This cannot be undone.`))return;
-    const {error}=await sb.from('jobs').delete().eq('id',id);
+    const {error}=await sb.from('jobs').delete().eq('company_id',state.activeCompanyId).eq('id',id);
     if(error){showNotice('jobNotice',friendlyError(error),'error');return;}
     if(String(state.jobDetailId)===String(id)){state.jobDetailId=null;state.jobDetailRows=[];}
     showNotice('jobNotice',`Job ${job.job_code} deleted.`,'success');await loadJobs();
@@ -1528,14 +1593,17 @@
   let workspaceLoadPromise = null;
   let workspaceLoadingUserId = null;
   async function loadPeople() {
-    const [{data:people,error},{data:profiles,error:profileError}]=await Promise.all([
-      sb.from('people').select('id,full_name,linked_user_id,active,created_at').order('full_name'),
-      sb.from('profiles').select('id,full_name').order('full_name')
+    const [{data:people,error},{data:memberships,error:membershipError}]=await Promise.all([
+      sb.from('people').select('id,full_name,linked_user_id,active,created_at').eq('company_id',state.activeCompanyId).order('full_name'),
+      sb.from('company_memberships').select('user_id').eq('company_id',state.activeCompanyId).eq('active',true)
     ]);
     if(error) throw error;
-    if(profileError) throw profileError;
+    if(membershipError) throw membershipError;
+    const memberIds=[...new Set((memberships||[]).map(m=>m.user_id).filter(Boolean))];
+    let profiles=[];
+    if(memberIds.length){const result=await sb.from('profiles').select('id,full_name').in('id',memberIds).order('full_name');if(result.error)throw result.error;profiles=result.data||[];}
     state.people=people||[];
-    const profileOptions='<option value="">No linked account</option>'+(profiles||[]).map(p=>`<option value="${esc(p.id)}">${esc(p.full_name||p.id)}</option>`).join('');
+    const profileOptions='<option value="">No linked account</option>'+profiles.map(p=>`<option value="${esc(p.id)}">${esc(p.full_name||p.id)}</option>`).join('');
     $('personLinkedUser').innerHTML=profileOptions;
     $('personEntryPerson').innerHTML='<option value="">Choose a person...</option>'+state.people.map(p=>`<option value="${esc(p.id)}">${esc(p.full_name)}${p.active?'':' (Inactive)'}</option>`).join('');
     $('personEntryJob').innerHTML='<option value="">Choose a job...</option>'+state.jobs.filter(j=>j.active!==false).map(j=>`<option value="${esc(j.id)}">${esc(jobLabel(j))}</option>`).join('');
@@ -1548,16 +1616,16 @@
   }
   function resetPersonForm(){ $('personForm').reset();$('personId').value='';$('personLinkedUser').value='';$('personForm').classList.add('hidden');$('savePersonBtn').textContent='Save person';state.editingPersonId=null; }
   function editPerson(id){const p=state.people.find(x=>String(x.id)===String(id));if(!p)return;state.editingPersonId=id;$('personId').value=p.id;$('personName').value=p.full_name;$('personLinkedUser').value=p.linked_user_id||'';$('personForm').classList.remove('hidden');$('savePersonBtn').textContent='Save changes';$('personName').focus();}
-  async function savePerson(event){event.preventDefault();hideNotice('peopleNotice');const id=$('personId').value,payload={full_name:$('personName').value.trim(),linked_user_id:$('personLinkedUser').value||null};if(!payload.full_name){showNotice('peopleNotice','Enter a full name.','error');return;}try{const result=id?await sb.from('people').update(payload).eq('id',id):await sb.from('people').insert({...payload,active:true});if(result.error)throw result.error;resetPersonForm();await loadPeople();showNotice('peopleNotice',id?'Person updated.':'Person added.','success');}catch(e){showNotice('peopleNotice',friendlyError(e),'error');}}
-  async function togglePerson(id,active){const {error}=await sb.from('people').update({active:!active}).eq('id',id);if(error)throw error;await loadPeople();showNotice('peopleNotice',active?'Person deactivated.':'Person reactivated.','success');}
-  async function loadPersonEntries(personId){state.selectedPersonId=personId;$('personEntryPerson').value=personId;const {data,error}=await sb.from('time_entries').select('id,person_id,user_id,job_id,work_date,hours,description').eq('person_id',personId).order('work_date',{ascending:false}).limit(300);if(error)throw error;const entries=data||[];const jobMap=new Map(state.jobs.map(j=>[String(j.id),j]));$('personEntriesList').innerHTML=entries.length?`<h3 class="panel-title" style="margin-top:22px">Recent allocations · ${esc(state.people.find(p=>String(p.id)===String(personId))?.full_name||'')}</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Job</th><th>Hours</th><th>Notes</th><th>Actions</th></tr></thead><tbody>${entries.map(e=>`<tr><td>${esc(fmtDate(e.work_date))}</td><td>${esc(jobLabel(jobMap.get(String(e.job_id))||{}))}</td><td>${esc(fmtHours(e.hours))}</td><td>${esc(e.description||'')}</td><td><button type="button" class="secondary-btn edit-person-entry" data-id="${esc(e.id)}" data-person="${esc(personId)}">Edit</button> <button type="button" class="secondary-btn delete-person-entry" data-id="${esc(e.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted" style="margin-top:18px">No allocations recorded for this person yet.</p>';}
+  async function savePerson(event){event.preventDefault();hideNotice('peopleNotice');const id=$('personId').value,payload={full_name:$('personName').value.trim(),linked_user_id:$('personLinkedUser').value||null};if(!payload.full_name){showNotice('peopleNotice','Enter a full name.','error');return;}try{const result=id?await sb.from('people').update(payload).eq('company_id',state.activeCompanyId).eq('id',id):await sb.from('people').insert({...payload,company_id:state.activeCompanyId,active:true});if(result.error)throw result.error;resetPersonForm();await loadPeople();showNotice('peopleNotice',id?'Person updated.':'Person added.','success');}catch(e){showNotice('peopleNotice',friendlyError(e),'error');}}
+  async function togglePerson(id,active){const {error}=await sb.from('people').update({active:!active}).eq('company_id',state.activeCompanyId).eq('id',id);if(error)throw error;await loadPeople();showNotice('peopleNotice',active?'Person deactivated.':'Person reactivated.','success');}
+  async function loadPersonEntries(personId){state.selectedPersonId=personId;$('personEntryPerson').value=personId;const {data,error}=await sb.from('time_entries').select('id,person_id,user_id,job_id,work_date,hours,description').eq('company_id',state.activeCompanyId).eq('person_id',personId).order('work_date',{ascending:false}).limit(300);if(error)throw error;const entries=data||[];const jobMap=new Map(state.jobs.map(j=>[String(j.id),j]));$('personEntriesList').innerHTML=entries.length?`<h3 class="panel-title" style="margin-top:22px">Recent allocations · ${esc(state.people.find(p=>String(p.id)===String(personId))?.full_name||'')}</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Job</th><th>Hours</th><th>Notes</th><th>Actions</th></tr></thead><tbody>${entries.map(e=>`<tr><td>${esc(fmtDate(e.work_date))}</td><td>${esc(jobLabel(jobMap.get(String(e.job_id))||{}))}</td><td>${esc(fmtHours(e.hours))}</td><td>${esc(e.description||'')}</td><td><button type="button" class="secondary-btn edit-person-entry" data-id="${esc(e.id)}" data-person="${esc(personId)}">Edit</button> <button type="button" class="secondary-btn delete-person-entry" data-id="${esc(e.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="small muted" style="margin-top:18px">No allocations recorded for this person yet.</p>';}
   function resetPersonEntryForm(){ $('personEntryForm').reset();setDuration('personEntry',0,true);$('personEntryId').value='';$('personEntryDate').value=today();$('savePersonEntryBtn').textContent='Allocate hours';$('cancelPersonEntryBtn').classList.add('hidden');if(state.selectedPersonId)$('personEntryPerson').value=state.selectedPersonId; }
-  async function savePersonEntry(event){event.preventDefault();hideNotice('personEntryNotice');const id=$('personEntryId').value,payload={person_id:$('personEntryPerson').value,job_id:$('personEntryJob').value,work_date:$('personEntryDate').value,hours:Number($('personEntryHours').value),description:$('personEntryDescription').value.trim()||null};if(!payload.person_id||!payload.job_id||!payload.work_date||!Number.isFinite(payload.hours)||payload.hours<=0||payload.hours>24){showNotice('personEntryNotice','Choose a person, job, date and valid hours (0.25–24).','error');return;}try{const result=id?await sb.from('time_entries').update(payload).eq('id',id):await sb.from('time_entries').insert(payload);if(result.error)throw result.error;resetPersonEntryForm();await loadPersonEntries(payload.person_id);await loadEntries();showNotice('personEntryNotice',id?'Allocation updated.':'Hours allocated.','success');}catch(e){showNotice('personEntryNotice',friendlyError(e),'error');}}
-  async function editPersonEntry(id,personId){const {data,error}=await sb.from('time_entries').select('id,person_id,job_id,work_date,hours,description').eq('id',id).single();if(error)throw error;$('personEntryId').value=data.id;$('personEntryPerson').value=data.person_id;$('personEntryJob').value=data.job_id;$('personEntryDate').value=data.work_date;setDuration('personEntry',Math.round(Number(data.hours)*60),true);$('personEntryDescription').value=data.description||'';$('savePersonEntryBtn').textContent='Save changes';$('cancelPersonEntryBtn').classList.remove('hidden');state.selectedPersonId=personId;}
-  async function deletePersonEntry(id){if(!confirm('Delete this allocation? This cannot be undone.'))return;const {error}=await sb.from('time_entries').delete().eq('id',id);if(error)throw error;await loadPersonEntries(state.selectedPersonId);await loadEntries();showNotice('personEntryNotice','Allocation deleted.','success');}
+  async function savePersonEntry(event){event.preventDefault();hideNotice('personEntryNotice');const id=$('personEntryId').value,payload={person_id:$('personEntryPerson').value,job_id:$('personEntryJob').value,work_date:$('personEntryDate').value,hours:Number($('personEntryHours').value),description:$('personEntryDescription').value.trim()||null};if(!payload.person_id||!payload.job_id||!payload.work_date||!Number.isFinite(payload.hours)||payload.hours<=0||payload.hours>24){showNotice('personEntryNotice','Choose a person, job, date and valid hours (0.25–24).','error');return;}try{const result=id?await sb.from('time_entries').update(payload).eq('company_id',state.activeCompanyId).eq('id',id):await sb.from('time_entries').insert(payload);if(result.error)throw result.error;resetPersonEntryForm();await loadPersonEntries(payload.person_id);await loadEntries();showNotice('personEntryNotice',id?'Allocation updated.':'Hours allocated.','success');}catch(e){showNotice('personEntryNotice',friendlyError(e),'error');}}
+  async function editPersonEntry(id,personId){const {data,error}=await sb.from('time_entries').select('id,person_id,job_id,work_date,hours,description').eq('company_id',state.activeCompanyId).eq('id',id).single();if(error)throw error;$('personEntryId').value=data.id;$('personEntryPerson').value=data.person_id;$('personEntryJob').value=data.job_id;$('personEntryDate').value=data.work_date;setDuration('personEntry',Math.round(Number(data.hours)*60),true);$('personEntryDescription').value=data.description||'';$('savePersonEntryBtn').textContent='Save changes';$('cancelPersonEntryBtn').classList.remove('hidden');state.selectedPersonId=personId;}
+  async function deletePersonEntry(id){if(!confirm('Delete this allocation? This cannot be undone.'))return;const {error}=await sb.from('time_entries').delete().eq('company_id',state.activeCompanyId).eq('id',id);if(error)throw error;await loadPersonEntries(state.selectedPersonId);await loadEntries();showNotice('personEntryNotice','Allocation deleted.','success');}
   async function loadAuditLog(){
     hideNotice('auditNotice');
-    const {data,error}=await sb.from('audit_log').select('id,entity_type,entity_id,old_person_id,new_person_id,action,actor_user_id,old_data,new_data,changed_at').order('changed_at',{ascending:false}).limit(500);
+    const {data,error}=await sb.from('audit_log').select('id,entity_type,entity_id,old_person_id,new_person_id,action,actor_user_id,old_data,new_data,changed_at').eq('company_id',state.activeCompanyId).order('changed_at',{ascending:false}).limit(500);
     if(error)throw error;
     state.auditRows=data||[];
     const rows=state.auditRows;
@@ -1565,7 +1633,7 @@
     const personIds=[...new Set(rows.flatMap(r=>[r.old_person_id,r.new_person_id,(r.entity_type==='people'?r.entity_id:null)]).filter(Boolean))];
     state.auditActors=new Map(); state.auditPeople=new Map();
     if(actorIds.length){const x=await sb.from('profiles').select('id,full_name').in('id',actorIds);if(x.error)throw x.error;(x.data||[]).forEach(v=>state.auditActors.set(v.id,v.full_name||'User'));}
-    if(personIds.length){const x=await sb.from('people').select('id,full_name').in('id',personIds);if(x.error)throw x.error;(x.data||[]).forEach(v=>state.auditPeople.set(v.id,v.full_name));}
+    if(personIds.length){const x=await sb.from('people').select('id,full_name').eq('company_id',state.activeCompanyId).in('id',personIds);if(x.error)throw x.error;(x.data||[]).forEach(v=>state.auditPeople.set(v.id,v.full_name));}
     const peopleOptions='<option value="">All people</option>'+[...state.auditPeople.entries()].sort((a,b)=>a[1].localeCompare(b[1])).map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join('');
     const actorOptions='<option value="">Anyone</option>'+[...state.auditActors.entries()].sort((a,b)=>a[1].localeCompare(b[1])).map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join('');
     $('auditPersonFilter').innerHTML=peopleOptions;$('auditActorFilter').innerHTML=actorOptions;
@@ -1633,7 +1701,7 @@
     hideNotice('dashboardNotice');
     const {from,to,preset}=dashboardDateRange();
     if(from&&to&&from>to){showNotice('dashboardNotice','The start date must be on or before the end date.','error');return;}
-    let q=sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').order('work_date',{ascending:false}).limit(5000);
+    let q=sb.from('time_entries').select('id,user_id,person_id,job_id,work_date,hours,description').eq('company_id',state.activeCompanyId).order('work_date',{ascending:false}).limit(5000);
     if(from)q=q.gte('work_date',from);if(to)q=q.lte('work_date',to);
     const {data,error}=await q;if(error)throw error;
     const rows=data||[];await attachLabels(rows);state.dashboardRows=rows;
@@ -1670,11 +1738,11 @@
     $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');
     workspaceLoadPromise = (async () => {
       try {
-        await loadProfile(); await loadCurrentPerson(); await loadJobs(); await loadEntries(); setTodayDefaults(); markDatePreset('report','custom'); markDatePreset('entries','all'); goPage(state.isAdmin?'dashboard':'log');
+        await loadProfile(); await loadCompanyAccess(); await loadCurrentPerson(); await loadJobs(); await loadEntries(); setTodayDefaults(); markDatePreset('report','custom'); markDatePreset('entries','all'); goPage(state.isAdmin?'dashboard':'log');
       } catch(e) {
         console.error('Unable to load HVAC Hours Tracker workspace:', e);
         // Clear the local user state so a failed workspace load can be retried.
-        state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false;
+        state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false; state.isSuperAdmin=false; state.companies=[]; state.memberships=[]; state.activeCompanyId=null;
         $('appView').classList.add('hidden');$('loginView').classList.remove('hidden');
         showNotice('loginNotice',`Signed in, but the workspace could not load: ${friendlyError(e)}`,'error');
       }
@@ -1684,7 +1752,7 @@
   }
   function showPasswordResetScreen() {
     passwordRecoveryMode = true;
-    state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false;
+    state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false; state.isSuperAdmin=false; state.companies=[]; state.memberships=[]; state.activeCompanyId=null;
     $('appView').classList.add('hidden');
     $('loginView').classList.remove('hidden');
     $('loginForm').classList.add('hidden');
@@ -1707,7 +1775,7 @@
     $('confirmNewPassword').value='';
     if (message) showNotice('loginNotice',message,type);
   }
-  async function signOut() { await sb.auth.signOut();state.user=null;state.profile=null;state.currentPerson=null;state.isAdmin=false;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden'); }
+  async function signOut() { await sb.auth.signOut();state.user=null;state.profile=null;state.currentPerson=null;state.isAdmin=false;state.isSuperAdmin=false;state.companies=[];state.memberships=[];state.activeCompanyId=null;$('appView').classList.add('hidden');$('loginView').classList.remove('hidden'); }
   $('forgotPasswordBtn').addEventListener('click',async()=>{
     hideNotice('loginNotice');
     const email=$('email').value.trim();
@@ -1738,7 +1806,7 @@
       const {error}=await sb.auth.updateUser({password});
       if(error) throw error;
       await sb.auth.signOut();
-      state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false;
+      state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false; state.isSuperAdmin=false; state.companies=[]; state.memberships=[]; state.activeCompanyId=null;
       if(window.history?.replaceState) window.history.replaceState({},document.title,`${window.location.pathname}${window.location.search}`);
       showLoginScreen('Your password has been updated. You can now sign in with your new password.','success');
     } catch(err) {
@@ -1815,6 +1883,7 @@
   document.querySelectorAll('[data-report-view]').forEach(btn=>btn.addEventListener('click',()=>setReportView(btn.dataset.reportView)));
   setReportView('overview');
   document.querySelectorAll('[data-page]').forEach(el=>el.addEventListener('click',()=>goPage(el.dataset.page)));
+  $('companySelector').addEventListener('change',e=>switchCompany(e.target.value));
   document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>goPage(el.dataset.go)));
   document.addEventListener('click',e=>{if(!$('jobFilterFloat').classList.contains('hidden')&&!$('jobFilterFloat').contains(e.target)&&!$('jobFiltersOpen').contains(e.target)&&!$('jobFilterToggle').contains(e.target)){$('jobFilterFloat').classList.add('hidden');$('jobFilterToggle').classList.remove('hidden');$('jobFilterToggle').setAttribute('aria-expanded','false');}});
   document.addEventListener('click',e=>{
@@ -1939,7 +2008,7 @@
     }
     if(event==='SIGNED_OUT') {
       if(!passwordRecoveryMode) {
-        state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false;
+        state.user=null; state.profile=null; state.currentPerson=null; state.isAdmin=false; state.isSuperAdmin=false; state.companies=[]; state.memberships=[]; state.activeCompanyId=null;
         $('appView').classList.add('hidden');
       }
       return;
